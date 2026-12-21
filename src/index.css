@@ -22,19 +22,19 @@
 
 /*
  * Genesis palette — night sea and first light.
- * Purples are the water and the dark; ember orange is the dawn breaking over it.
+ * Midnight blue-violets are the water and the dark; ember orange is the dawn breaking over it.
  */
 @theme {
-  --color-abyss: #140c26;      /* page background — midnight purple */
-  --color-hull: #1d1335;       /* panels */
-  --color-deck: #261a42;       /* inputs, raised surfaces */
-  --color-rigging: #3c2c5e;    /* borders */
-  --color-rigging-hi: #54407d; /* hover borders */
-  --color-foam: #ebe5f2;       /* primary text */
-  --color-mist: #b3a7cf;       /* secondary text */
-  --color-haze: #7e70a3;       /* tertiary text / placeholders */
-  --color-dusk: #7a66ab;       /* purple accent */
-  --color-dusk-deep: #4c3680;
+  --color-abyss: #0b1024;      /* page background — midnight blue-violet */
+  --color-hull: #121935;       /* panels */
+  --color-deck: #1a2246;       /* inputs, raised surfaces */
+  --color-rigging: #2c3761;    /* borders */
+  --color-rigging-hi: #434f82; /* hover borders */
+  --color-foam: #e6e9f5;       /* primary text */
+  --color-mist: #a8b0d2;       /* secondary text */
+  --color-haze: #6f79a2;       /* tertiary text / placeholders */
+  --color-dusk: #6872bd;       /* indigo accent */
+  --color-dusk-deep: #3a4592;
   --color-ember: #e0843a;      /* orange accent */
   --color-ember-deep: #b8621f;
   --color-coral: #b4505a;      /* danger */
@@ -54,11 +54,11 @@ body {
   /* first light on the horizon, over a faint chart grid */
   background-image:
     radial-gradient(120% 60% at 50% -10%, rgb(224 132 58 / 0.13), transparent 60%),
-    radial-gradient(80% 50% at 100% 0%, rgb(140 100 210 / 0.20), transparent 70%),
-    radial-gradient(90% 70% at 0% 100%, rgb(70 40 140 / 0.35), transparent 70%),
-    linear-gradient(180deg, #1a1033 0%, #140c26 45%, #0f0920 100%),
-    linear-gradient(rgb(122 102 171 / 0.045) 1px, transparent 1px),
-    linear-gradient(90deg, rgb(122 102 171 / 0.045) 1px, transparent 1px);
+    radial-gradient(80% 50% at 100% 0%, rgb(88 104 214 / 0.18), transparent 70%),
+    radial-gradient(90% 70% at 0% 100%, rgb(32 46 128 / 0.38), transparent 70%),
+    linear-gradient(180deg, #10173a 0%, #0b1024 45%, #070a19 100%),
+    linear-gradient(rgb(104 114 189 / 0.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(104 114 189 / 0.045) 1px, transparent 1px);
   background-size: auto, auto, auto, auto, 48px 48px, 48px 48px;
   background-attachment: fixed;
 }

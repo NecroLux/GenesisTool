@@ -43,7 +43,7 @@ const variants: Record<Variant, string> = {
   primary: "bg-ember text-[#1b1207] hover:bg-[#ea9550] font-semibold",
   secondary: "border border-rigging-hi bg-deck text-foam hover:border-dusk hover:bg-dusk-deep/30",
   danger: "border border-coral/50 bg-coral/15 text-[#e7a4aa] hover:bg-coral/30",
-  discord: "bg-dusk text-white hover:bg-[#8a77bd]",
+  discord: "bg-dusk text-white hover:bg-[#7a84cc]",
   export: "border border-ember/50 bg-ember/10 text-[#f0b483] hover:bg-ember/20",
   add: "!h-8 !px-3 text-xs border border-ember/40 text-[#f0b483] hover:bg-ember/15",
   ghost: "text-mist hover:text-foam hover:bg-deck",
@@ -92,7 +92,7 @@ export function Section({ title, children, action }: { title: string; children: 
 export function Modal({ title, open, onClose, children }: { title: string; open: boolean; onClose: () => void; children: ReactNode }) {
   if (!open) return null;
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#07050b]/80 p-4 backdrop-blur-sm" onMouseDown={onClose} role="dialog" aria-modal="true" aria-label={title}>
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#04060e]/80 p-4 backdrop-blur-sm" onMouseDown={onClose} role="dialog" aria-modal="true" aria-label={title}>
       <div className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-lg border border-rigging bg-hull p-6 text-foam shadow-2xl" onMouseDown={(e) => e.stopPropagation()}>
         <div className="mb-4 flex items-center justify-between gap-3">
           <h2 className="font-display text-xl tracking-wide">{title}</h2>
