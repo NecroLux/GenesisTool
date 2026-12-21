@@ -75,13 +75,13 @@ export function RosterPage() {
           <div className="grid grid-cols-2 gap-2 md:grid-cols-[11rem_1fr_1fr_8rem_auto]">
             <Select aria-label="Rank" value={draft.rank} onChange={(e) => setDraft({ ...draft, rank: e.target.value })}>
               <option value="">Rank</option>
-              {RANKS.map((r) => <option key={r.name}>{r.name}</option>)}
+              {RANKS.map((r) => <option key={r.name} value={r.name}>{r.name}</option>)}
             </Select>
             <TextInput aria-label="Name" placeholder="Name" value={draft.name} onChange={(e) => setDraft({ ...draft, name: e.target.value })} onKeyDown={(e) => e.key === "Enter" && add()} />
             <TextInput aria-label="Discord ID" placeholder="Discord ID" inputMode="numeric" value={draft.discordId} onChange={(e) => setDraft({ ...draft, discordId: e.target.value })} onKeyDown={(e) => e.key === "Enter" && add()} />
             <Select aria-label="Preferred role" value={draft.role} onChange={(e) => setDraft({ ...draft, role: e.target.value })}>
               <option value="">Role</option>
-              {ROLES.map((r) => <option key={r.name}>{r.name}</option>)}
+              {ROLES.map((r) => <option key={r.name} value={r.name}>{r.short}</option>)}
             </Select>
             <Button variant="primary" className="col-span-2 md:col-span-1" disabled={!draft.name.trim()} onClick={add}>Enlist</Button>
           </div>
@@ -111,13 +111,13 @@ export function RosterPage() {
                 <div key={s.id} className="grid grid-cols-2 items-center gap-2 rounded-md border border-rigging/60 bg-deck/40 p-2 md:grid-cols-[10rem_1fr_1fr_7.5rem_9rem_1fr_auto] md:border-0 md:bg-transparent md:p-0">
                   <Select aria-label="Rank" value={s.rank} onChange={(e) => update(s.id, { rank: e.target.value })}>
                     <option value="">Rank</option>
-                    {RANKS.map((r) => <option key={r.name}>{r.name}</option>)}
+                    {RANKS.map((r) => <option key={r.name} value={r.name}>{r.name}</option>)}
                   </Select>
                   <TextInput aria-label="Name" value={s.name} onChange={(e) => update(s.id, { name: e.target.value })} />
                   <TextInput aria-label="Discord ID" placeholder="Discord ID" inputMode="numeric" value={s.discordId} onChange={(e) => update(s.id, { discordId: e.target.value.replace(/\D/g, "") })} />
                   <Select aria-label="Preferred role" value={s.role} onChange={(e) => update(s.id, { role: e.target.value })}>
                     <option value="">Role</option>
-                    {ROLES.map((r) => <option key={r.name}>{r.name}</option>)}
+                    {ROLES.map((r) => <option key={r.name} value={r.name}>{r.short}</option>)}
                   </Select>
                   <div title="Emoji before this sailor in Discord logs (blank = Genesis)">
                     <EmojiField label="Discord emoji" placeholder="Ship emoji" value={s.emoji} onChange={(v) => update(s.id, { emoji: v.trim() })} />

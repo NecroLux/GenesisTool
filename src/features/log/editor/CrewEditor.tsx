@@ -58,7 +58,7 @@ export function CrewEditor() {
               />
               <Select aria-label="Role" value={c.role} onChange={(e) => updateCrew(c.id, { role: e.target.value })}>
                 <option value="" disabled>Role</option>
-                {ROLES.map((r) => <option key={r.name} value={r.name}>{r.name}</option>)}
+                {ROLES.map((r) => <option key={r.name} value={r.name}>{r.short}</option>)}
               </Select>
               <label className="flex items-center gap-1.5 text-xs whitespace-nowrap text-mist" title="Representative">
                 <input type="checkbox" className="h-4 w-4 accent-[var(--color-ember)]" checked={c.isRep} onChange={(e) => updateCrew(c.id, { isRep: e.target.checked })} />
