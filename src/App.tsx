@@ -1,46 +1,69 @@
 import { useState } from "react";
-import { Settings } from "lucide-react";
+import { Award, BookOpen, Settings, Users } from "lucide-react";
+import { getShip, DEFAULT_SHIP_ID } from "./config/ships";
 import { AwardsPage } from "./features/awards/AwardsPage";
 import { LogPage } from "./features/log/LogPage";
+import { RosterPage } from "./features/roster/RosterPage";
 import { asset } from "./lib/asset";
 import { SettingsModal } from "./shared/SettingsModal";
 import { useHashRoute } from "./shared/useHashRoute";
 
-const ROUTES = ["log", "awards"] as const;
-const LABELS: Record<(typeof ROUTES)[number], string> = { log: "Voyage Log", awards: "Awards" };
+const ROUTES = ["log", "awards", "roster"] as const;
+const NAV = {
+  log: { label: "Ship's Log", icon: BookOpen },
+  awards: { label: "Commendations", icon: Award },
+  roster: { label: "Roster", icon: Users },
+} as const;
 
 export default function App() {
   const [route, go] = useHashRoute(ROUTES, "log");
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const motto = getShip(DEFAULT_SHIP_ID).motto;
 
   return (
-    <div className="min-h-screen bg-[#1a1a1a] text-white">
-      <header className="flex items-center justify-between gap-3 bg-[#2a2a2a] px-3 py-1 sm:px-6">
-        <div className="flex items-center gap-2">
-          <img className="h-14 w-14 sm:h-16 sm:w-16" src={asset("img/USN_Logo.png")} alt="USN" />
-          <h1 className="text-xl font-bold text-amber-500 sm:text-3xl">Genesis Tool</h1>
-        </div>
-        <nav className="flex gap-1">
-          {ROUTES.map((r) => (
-            <button
-              key={r}
-              type="button"
-              onClick={() => go(r)}
-              className={`rounded px-3 py-2 text-sm font-medium sm:text-base ${route === r ? "bg-amber-600 text-white" : "text-gray-300 hover:bg-gray-700"}`}
-            >
-              {LABELS[r]}
+    <div className="min-h-screen text-foam">
+      <header className="sticky top-0 z-40 border-b border-rigging/70 bg-abyss/85 backdrop-blur-md">
+        {/* dawn line along the horizon */}
+        <div className="h-[2px] bg-gradient-to-r from-transparent via-ember/80 to-transparent" />
+        <div className="mx-auto flex max-w-[1800px] items-center gap-3 px-3 py-2 sm:gap-6 sm:px-6">
+          <a href="#/log" className="flex shrink-0 items-center gap-3" aria-label="Genesis home">
+            <img src={asset("img/genesis-emblem.webp")} alt="" width={48} height={48} className="h-12 w-12 drop-shadow-[0_0_10px_rgba(224,132,58,0.35)]" />
+            <div className="leading-tight">
+              <div className="font-display text-xl font-bold tracking-[0.28em] text-foam sm:text-2xl">GENESIS</div>
+              <div className="label-caps hidden text-[10px] text-ember/90 sm:block">{motto}</div>
+            </div>
+          </a>
+
+          <nav className="ml-auto flex gap-1 sm:ml-6">
+            {ROUTES.map((r) => {
+              const { label, icon: Icon } = NAV[r];
+              const on = route === r;
+              return (
+                <button
+                  key={r}
+                  type="button"
+                  onClick={() => go(r)}
+                  aria-current={on ? "page" : undefined}
+                  className={`relative flex items-center gap-2 rounded-md px-2.5 py-2 text-sm transition-colors sm:px-3.5 ${on ? "text-foam" : "text-mist hover:bg-deck hover:text-foam"}`}
+                >
+                  <Icon size={17} className={on ? "text-ember" : ""} />
+                  <span className="hidden md:inline">{label}</span>
+                  {on && <span className="absolute inset-x-2 -bottom-[9px] h-[2px] rounded-full bg-ember" />}
+                </button>
+              );
+            })}
+          </nav>
+
+          <div className="flex items-center gap-2 sm:ml-auto">
+            <span className="hidden text-xs text-haze lg:inline">v{__APP_VERSION__}</span>
+            <button type="button" onClick={() => setSettingsOpen(true)} className="rounded-md p-2 text-mist hover:bg-deck hover:text-foam" aria-label="Settings">
+              <Settings size={19} />
             </button>
-          ))}
-        </nav>
-        <div className="flex flex-col items-end">
-          <button type="button" onClick={() => setSettingsOpen(true)} className="rounded bg-gray-700 p-2 hover:bg-gray-600" aria-label="Settings">
-            <Settings size={20} />
-          </button>
-          <span className="text-xs text-gray-500">v{__APP_VERSION__}</span>
+          </div>
         </div>
       </header>
 
-      <main>{route === "log" ? <LogPage /> : <AwardsPage />}</main>
+      <main>{route === "log" ? <LogPage /> : route === "awards" ? <AwardsPage /> : <RosterPage />}</main>
       <SettingsModal open={settingsOpen} onClose={() => setSettingsOpen(false)} />
     </div>
   );

@@ -1,7 +1,7 @@
 {
   "name": "genesis-tool",
   "private": true,
-  "version": "0.1.0",
+  "version": "0.2.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -13,7 +13,9 @@
   },
   "dependencies": {
     "@fontsource/charm": "^5.3.1",
+    "@fontsource/cinzel": "^5.3.1",
     "@fontsource/felipa": "^5.3.1",
+    "@fontsource/im-fell-english": "^5.3.1",
     "@fontsource/jim-nightshade": "^5.3.1",
     "@fontsource/niconne": "^5.3.1",
     "@fontsource/parisienne": "^5.3.1",

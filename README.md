@@ -1,6 +1,6 @@
 # Genesis Tool
 
-Voyage log generator (and, soon, award generator) for the USS Genesis.
+Voyage logs, commendations and a crew roster for the USS Genesis.
 
 Live site: https://necrolux.github.io/GenesisTool/ (after the first deploy)
 
@@ -34,15 +34,19 @@ src/
     ui/              Inputs, buttons, modal
   features/
     log/             Voyage log: types, store, pure logic, Discord formatter, editor/, preview/
-    awards/          Award generator (placeholder)
+    awards/          Commendation (award post) builder
+    roster/          Saved sailors, reused across logs and commendations; import/export as JSON
+  shared/art/      Inline SVG artwork: chart paper, compass border, ornaments, tea icon
 public/
-  img/             Parchments, frames, loot and faction icons, USN logo
-  ships/           Ship crests
+  img/             Header emblem, legacy parchments/frames, loot and faction icons
+  ships/           Ship crests (page watermark)
+art-source/        Full-size original artwork (not served)
 ```
 
 ### Common changes
 
-- **Genesis crest:** replace `public/ships/genesis.png` (currently a placeholder copy of the Gullinbursti crest).
+- **Genesis crest:** generated from `art-source/genesis-logo-original.webp` into `public/ships/genesis.webp`, `public/img/genesis-emblem.webp` and the favicons.
+- **Theme colours:** the `@theme` block in `src/index.css`.
 - **Motto / Discord emoji / auxiliary ship:** edit `src/config/ships.ts`.
 - **Add a rank or role:** `src/config/ranks.ts` / `src/config/roles.ts`.
 

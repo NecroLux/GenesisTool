@@ -24,6 +24,9 @@ describe("gold earned", () => {
 });
 
 describe("loot", () => {
+  it("shows tea only when entered", () => {
+    expect(lootLines({ ...defaultLog(), tea: "3" }).map((l) => l.key)).toContain("tea");
+  });
   it("hides zero ancient coins / fish", () => {
     const keys = lootLines({ ...defaultLog(), ancientCoins: "0" }).map((l) => l.key);
     expect(keys).toEqual(["gold", "doubloons"]);
@@ -54,6 +57,7 @@ describe("discord message", () => {
     expect(msg).toContain("<@123456789>'s log of the 5th voyage (Patrol) aboard the USS Genesis.");
     expect(msg).toContain(":Gold: Gold: 5,250");
     expect(msg).toContain("3x Merchant Vessel Encountered");
+    expect(msg).toContain(":tea: Tea Saved/Dumped: 4");
     expect(msg).toContain("<@234567890> - Gunner :Cannon:"); // Gunner emoji was missing in the old tool
     expect(msg).toContain("<@567890123> - Helm :Wheel: [REP]");
     expect(msg).toMatch(/<:Genesis:\d+> Fortune favours the bold <:Genesis:\d+>$/);

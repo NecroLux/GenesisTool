@@ -4,6 +4,8 @@ export type LogMode = "patrol" | "skirmish";
 
 export interface CrewMember {
   id: string;
+  /** Roster sailor this row came from, if any */
+  sailorId?: string;
   rank: string;
   name: string;
   discordId: string;
@@ -43,6 +45,8 @@ export interface LogData {
   doubloons: string;
   ancientCoins: string;
   fish: string;
+  /** Optional: crates of tea saved or dumped */
+  tea: string;
   // Skirmish
   ourTeam: Faction;
   dives: Dive[];

@@ -21,6 +21,7 @@ export const defaultLog = (): LogData => ({
   doubloons: "",
   ancientCoins: "",
   fish: "",
+  tea: "",
   ourTeam: "Athena",
   dives: [],
 });
@@ -31,6 +32,8 @@ interface LogActions {
   reset: () => void;
 
   addCrew: () => void;
+  /** Add a crew row pre-filled from a roster sailor (fills a blank last row instead of appending). */
+  addCrewFromSailor: (s: { id: string; rank: string; name: string; discordId: string; role: string }) => void;
   updateCrew: (id: string, patch: Partial<CrewMember>) => void;
   removeCrew: (id: string) => void;
 
@@ -59,6 +62,13 @@ export const useLogStore = create<LogStore>()(
       reset: () => set(defaultLog()),
 
       addCrew: () => set((s) => ({ crew: [...s.crew, emptyCrewMember()] })),
+      addCrewFromSailor: (sailor) =>
+        set((s) => {
+          const row: CrewMember = { id: uid(), sailorId: sailor.id, rank: sailor.rank, name: sailor.name, discordId: sailor.discordId, role: sailor.role, isRep: false };
+          const last = s.crew.at(-1);
+          const lastBlank = last && !last.name.trim() && !last.rank && !last.discordId.trim() && !last.role;
+          return { crew: lastBlank ? [...s.crew.slice(0, -1), row] : [...s.crew, row] };
+        }),
       updateCrew: (id, patch) => set((s) => ({ crew: s.crew.map((c) => (c.id === id ? { ...c, ...patch } : c)) })),
       removeCrew: (id) =>
         set((s) => ({ crew: s.crew.filter((c) => c.id !== id), hostId: s.hostId === id ? "" : s.hostId })),

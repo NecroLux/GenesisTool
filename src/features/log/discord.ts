@@ -4,7 +4,7 @@ import { ordinal } from "../../lib/format";
 import { eventLines, host, lootLines, sortedCrew, tagline } from "./logic";
 import type { LogData } from "./types";
 
-const LOOT_EMOJI = { gold: ":Gold:", doubloons: ":Doubloons:", ancientCoins: ":AncientCoin:", fish: ":fish:" } as const;
+const LOOT_EMOJI = { gold: ":Gold:", doubloons: ":Doubloons:", ancientCoins: ":AncientCoin:", fish: ":fish:", tea: ":tea:" } as const;
 
 export function formatDiscordMessage(log: LogData): string {
   const ship = getShip(log.shipId);

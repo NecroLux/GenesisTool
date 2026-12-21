@@ -1,18 +1,41 @@
-import { LOOT_ICONS } from "../../../config/appearance";
+import { LOOT_ICONS, PAGE } from "../../../config/appearance";
 import { factionIcon } from "../../../config/roles";
 import { asset } from "../../../lib/asset";
 import { fontStack, useAppearance } from "../../../shared/appearance";
+import { Ornament, TeaIcon } from "../../../shared/art";
+import { kickerStyle } from "../../../shared/page/layout";
 import { host, lootLines, sortedCrew, tagline } from "../logic";
 import type { Dive, LogData } from "../types";
+import { fontScale } from "../../../config/appearance";
 
 function useFonts() {
   const { titleFont, bodyFont } = useAppearance();
-  return { title: { fontFamily: fontStack(titleFont), fontWeight: 700 }, body: { fontFamily: fontStack(bodyFont) } };
+  const b = fontScale(bodyFont);
+  const t = fontScale(titleFont);
+  return {
+    title: (px: number) => ({ fontFamily: fontStack(titleFont), fontWeight: 700, fontSize: Math.round(px * t) }),
+    body: (px: number) => ({ fontFamily: fontStack(bodyFont), fontSize: Math.round(px * b) }),
+  };
 }
 
-export function Heading({ children }: { children: string }) {
-  const f = useFonts();
-  return <h3 className="mb-2 text-3xl" style={f.title}>{children}</h3>;
+/** Section label: small caps in accent ink over a thin rule. */
+export function SectionLabel({ children }: { children: string }) {
+  return (
+    <div className="mb-3">
+      <div style={{ ...kickerStyle, textAlign: "left", fontSize: 14, letterSpacing: "0.26em" }}>{children}</div>
+      <div style={{ height: 1, marginTop: 6, background: `linear-gradient(90deg, ${PAGE.accentInk}, transparent)` }} />
+    </div>
+  );
+}
+
+/** Top-of-page kicker + ornament for summary pages. */
+export function SummaryHeader({ label }: { label: string }) {
+  return (
+    <div className="mb-6 shrink-0">
+      <div style={{ ...kickerStyle, marginBottom: 10 }}>{label}</div>
+      <Ornament width={260} />
+    </div>
+  );
 }
 
 export function CrewManifest({ log }: { log: LogData }) {
@@ -20,13 +43,15 @@ export function CrewManifest({ log }: { log: LogData }) {
   const crew = sortedCrew(log.crew);
   return (
     <div>
-      <Heading>Crew Manifest</Heading>
-      <ul className="space-y-1 text-xl" style={f.body}>
-        {crew.length === 0 && <li>No crew assigned</li>}
+      <SectionLabel>Crew Manifest</SectionLabel>
+      <ul className="space-y-1.5">
+        {crew.length === 0 && <li style={f.body(22)}>No crew assigned</li>}
         {crew.map((c) => (
-          <li key={c.id}>
-            <span className="font-semibold">{[c.rank, c.name].filter(Boolean).join(" ")}{c.isRep ? " [REP]" : ""}</span>
-            {c.role && <span className="italic"> - {c.role}</span>}
+          <li key={c.id} style={f.body(22)} className="leading-snug">
+            {c.rank && <span style={{ fontFamily: "'Cinzel', serif", fontSize: 13, letterSpacing: "0.08em", fontWeight: 700, color: PAGE.accentInk }}>{c.rank.toUpperCase()} </span>}
+            <span className="font-bold">{c.name}</span>
+            {c.isRep && <span style={{ fontFamily: "'Cinzel', serif", fontSize: 12, fontWeight: 700 }}> [REP]</span>}
+            {c.role && <span className="italic opacity-80"> · {c.role}</span>}
           </li>
         ))}
       </ul>
@@ -38,10 +63,10 @@ export function EventsList({ lines }: { lines: string[] }) {
   const f = useFonts();
   return (
     <div>
-      <Heading>Notable Events</Heading>
-      <ul className="text-xl" style={f.body}>
-        {lines.length === 0 && <li>None</li>}
-        {lines.map((l, i) => <li key={i}>{l}</li>)}
+      <SectionLabel>Notable Events</SectionLabel>
+      <ul className="space-y-1.5" style={f.body(22)}>
+        {lines.length === 0 && <li>Calm seas — nothing of note.</li>}
+        {lines.map((l, i) => <li key={i} className="leading-snug">{l}</li>)}
       </ul>
     </div>
   );
@@ -50,13 +75,24 @@ export function EventsList({ lines }: { lines: string[] }) {
 export function Loot({ log }: { log: LogData }) {
   const f = useFonts();
   return (
-    <div className="grid grid-cols-2 gap-x-6 gap-y-3 pl-4">
-      {lootLines(log).map((l) => (
-        <div key={l.key} className="flex items-center gap-2">
-          <img src={asset(LOOT_ICONS[l.key])} alt={l.label} className="h-8 w-8" />
-          <span className="text-3xl" style={f.body}>{l.value}</span>
-        </div>
-      ))}
+    <div>
+      <SectionLabel>Spoils & Cargo</SectionLabel>
+      <div className="grid grid-cols-3 gap-x-6 gap-y-4">
+        {lootLines(log).map((l) => {
+          const icon = LOOT_ICONS[l.key];
+          return (
+            <div key={l.key} className="flex items-center gap-2.5">
+              {icon ? <img src={asset(icon)} alt="" className="h-9 w-9" /> : <TeaIcon size={36} />}
+              <div className="leading-none">
+                <div style={f.body(30)}>{l.value}</div>
+                <div style={{ fontFamily: "'Cinzel', serif", fontSize: 11, letterSpacing: "0.12em", fontWeight: 700, color: PAGE.accentInk, marginTop: 4 }}>
+                  {l.label.toUpperCase()}
+                </div>
+              </div>
+            </div>
+          );
+        })}
+      </div>
     </div>
   );
 }
@@ -67,9 +103,11 @@ export function Signature({ log }: { log: LogData }) {
   const line = tagline(log);
   if (!h) return null;
   return (
-    <div className="flex-1 text-right">
-      <div className="text-5xl" style={f.title}>{[h.rank, h.name].filter(Boolean).join(" ")}</div>
-      {line && <div className="mt-2 text-3xl" style={f.body}>{line}</div>}
+    <div className="text-right">
+      <div className="italic opacity-80" style={f.body(22)}>Entered into the log by</div>
+      <div style={{ ...f.title(44), lineHeight: 1.15, marginTop: 4 }}>{[h.rank, h.name].filter(Boolean).join(" ")}</div>
+      <div style={{ height: 1, width: 280, marginLeft: "auto", marginTop: 8, background: `linear-gradient(270deg, ${PAGE.ink}, transparent)` }} />
+      {line && <div className="mt-2 italic" style={f.body(24)}>{line}</div>}
     </div>
   );
 }
@@ -78,18 +116,22 @@ export function DiveList({ dives, startNumber }: { dives: Dive[]; startNumber: n
   const f = useFonts();
   return (
     <div>
-      <Heading>Skirmish Dives</Heading>
-      <div className="p-2 text-xl leading-relaxed" style={f.body}>
+      <SectionLabel>Skirmish Dives</SectionLabel>
+      <div className="space-y-2.5" style={f.body(22)}>
         {dives.map((d, i) => (
-          <div key={d.id} className="mb-3">
-            <div className="flex items-center gap-2 font-bold">
-              <span>{startNumber + i}.</span>
-              <img className="h-8 w-8" src={asset(factionIcon(d.ourTeam))} alt="" />
-              <span>{d.ourTeam} vs {d.enemyTeam}</span>
-              <img className="h-8 w-8" src={asset(factionIcon(d.enemyTeam))} alt="" />
-              <span>({d.outcome})</span>
+          <div key={d.id}>
+            <div className="flex items-center gap-2">
+              <span style={{ fontFamily: "'Cinzel', serif", fontWeight: 700, fontSize: 15, color: PAGE.accentInk, width: 26 }}>{startNumber + i}.</span>
+              <img className="h-7 w-7" src={asset(factionIcon(d.ourTeam))} alt="" />
+              <span className="font-bold">{d.ourTeam}</span>
+              <span className="italic opacity-70">vs</span>
+              <span className="font-bold">{d.enemyTeam}</span>
+              <img className="h-7 w-7" src={asset(factionIcon(d.enemyTeam))} alt="" />
+              <span style={{ fontFamily: "'Cinzel', serif", fontWeight: 700, fontSize: 13, letterSpacing: "0.14em", marginLeft: 6, color: d.outcome === "win" ? "#3d5f2e" : "#8a2d2d" }}>
+                {d.outcome === "win" ? "VICTORY" : "DEFEAT"}
+              </span>
             </div>
-            {d.notes.trim() && <div className="ml-4 italic">{d.notes}</div>}
+            {d.notes.trim() && <div className="ml-8 italic opacity-85">{d.notes}</div>}
           </div>
         ))}
       </div>

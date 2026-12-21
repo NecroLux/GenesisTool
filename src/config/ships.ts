@@ -24,11 +24,10 @@ export const SHIPS: ShipConfig[] = [
     id: "genesis",
     name: "Genesis",
     prefix: "USS",
-    // TODO: replace placeholder crest (currently a copy of the Gullinbursti art)
-    logo: "ships/genesis.png",
+    logo: "ships/genesis.webp",
     motto: "Ex Nihilo Creatus, Semper Invictus",
     discordEmoji: "<:Genesis:1487992816368877618>",
-    watermark: { width: 0.5, opacity: 0.2 },
+    watermark: { width: 0.62, opacity: 0.13 },
   },
 ];
 

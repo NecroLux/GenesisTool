@@ -21,7 +21,7 @@ export function ScaledPage({ children }: { children: ReactNode }) {
 
   return (
     <div ref={ref} className="w-full" style={{ maxWidth: PAGE.width }}>
-      <div className="overflow-hidden rounded-lg shadow-[0_0_20px_rgba(0,0,0,0.4)]" style={{ width: PAGE.width * scale, height: PAGE.height * scale }}>
+      <div className="overflow-hidden rounded-sm shadow-[0_10px_40px_rgba(0,0,0,0.55),0_0_0_1px_rgba(122,102,171,0.25)]" style={{ width: PAGE.width * scale, height: PAGE.height * scale }}>
         <div style={{ transform: `scale(${scale})`, transformOrigin: "top left", width: PAGE.width, height: PAGE.height }}>{children}</div>
       </div>
     </div>

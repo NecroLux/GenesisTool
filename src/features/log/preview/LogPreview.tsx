@@ -1,34 +1,36 @@
-import { getShip } from "../../../config/ships";
+import { getShip, shipFullName } from "../../../config/ships";
 import { useAppearance } from "../../../shared/appearance";
+import { bodyTextStyle, DocHeader } from "../../../shared/page/layout";
 import { PageShell } from "../../../shared/page/PageShell";
 import { ScaledPage } from "../../../shared/page/ScaledPage";
-import { bodyTextStyle, titleStyle, usePagination } from "../../../shared/page/usePagination";
+import { usePagination } from "../../../shared/page/usePagination";
 import { eventLines, logTitle } from "../logic";
 import { useLogStore } from "../store";
-import { CrewManifest, DiveList, EventsList, Loot, Signature } from "./parts";
+import { CrewManifest, DiveList, EventsList, Loot, Signature, SummaryHeader } from "./parts";
 
-const DIVES_PER_PAGE = 12;
+const DIVES_PER_PAGE = 10;
 
-/** Builds the full page list: body pages, then summary page(s). */
+/** Builds the full page list: entry pages, then summary page(s). */
 export function LogPreview() {
   const log = useLogStore();
   const { titleFont, bodyFont } = useAppearance();
   const ship = getShip(log.shipId);
   const title = logTitle(log);
+  const kicker = `Ship's Log · ${shipFullName(ship)}`;
   const bodyPages = usePagination(log.body, title, titleFont, bodyFont);
+  const modeLabel = log.mode === "patrol" ? "Patrol" : "Skirmish";
 
   const summaries: React.ReactNode[] = [];
   if (log.mode === "patrol") {
     summaries.push(
       <>
-        <div className="mt-8 grid shrink-0 grid-cols-2 gap-6 pl-2">
+        <SummaryHeader label={`Voyage Summary · ${modeLabel}`} />
+        <div className="grid shrink-0 grid-cols-2 gap-10">
           <EventsList lines={eventLines(log)} />
           <CrewManifest log={log} />
         </div>
-        <div className="mt-auto flex shrink-0 items-end justify-between pt-8">
-          <Loot log={log} />
-          <Signature log={log} />
-        </div>
+        <div className="mt-10 shrink-0"><Loot log={log} /></div>
+        <div className="mt-auto pt-8"><Signature log={log} /></div>
       </>,
     );
   } else {
@@ -38,11 +40,10 @@ export function LogPreview() {
       const last = ci === chunks.length - 1;
       summaries.push(
         <>
-          <div className={`shrink-0 gap-6 p-2 ${last ? "grid grid-cols-2" : ""}`}>
-            {chunk.length > 0 ? <DiveList dives={chunk} startNumber={ci * DIVES_PER_PAGE + 1} /> : <div />}
-            {last && <CrewManifest log={log} />}
-          </div>
-          {last && <div className="mt-auto flex justify-end pt-8"><Signature log={log} /></div>}
+          <SummaryHeader label={`Voyage Summary · ${modeLabel} · Team ${log.ourTeam}`} />
+          <div className="shrink-0">{chunk.length > 0 && <DiveList dives={chunk} startNumber={ci * DIVES_PER_PAGE + 1} />}</div>
+          {last && <div className="mt-8 shrink-0"><CrewManifest log={log} /></div>}
+          {last && <div className="mt-auto pt-8"><Signature log={log} /></div>}
         </>,
       );
     });
@@ -55,8 +56,10 @@ export function LogPreview() {
       {bodyPages.map((text, i) => (
         <ScaledPage key={`b${i}`}>
           <PageShell ship={ship} exportGroup="log" pageNumber={i + 1} totalPages={total}>
-            {i === 0 && <h2 style={titleStyle(titleFont)}>{title}</h2>}
-            <div style={bodyTextStyle(bodyFont)}>{text || (i === 0 ? "Your log entry will appear here…" : "")}</div>
+            {i === 0 && <DocHeader kicker={kicker} title={title} titleFont={titleFont} />}
+            <div style={bodyTextStyle(bodyFont)}>
+              {text || (i === 0 ? <span className="italic opacity-50">The entry for this voyage will be written here…</span> : "")}
+            </div>
           </PageShell>
         </ScaledPage>
       ))}

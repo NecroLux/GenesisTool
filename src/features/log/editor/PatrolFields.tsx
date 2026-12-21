@@ -1,4 +1,5 @@
-import { Button, Field, RemoveButton, Section, TextInput } from "../../../shared/ui";
+import { RotateCcw } from "lucide-react";
+import { Button, Field, IconButton, RemoveButton, Section, TextInput } from "../../../shared/ui";
 import { goldEarned } from "../logic";
 import { useLogStore } from "../store";
 
@@ -6,11 +7,16 @@ export function PatrolFields() {
   const log = useLogStore();
   const { set, addEvent, updateEvent, removeEvent } = log;
   const auto = log.goldEarnedOverride === null;
+  const num = (key: "startGold" | "endGold" | "doubloons" | "ancientCoins" | "fish" | "tea", label: string, hint?: string) => (
+    <Field label={label}>
+      <TextInput inputMode="numeric" placeholder={hint ?? "0"} value={log[key]} onChange={(e) => set(key, e.target.value)} />
+    </Field>
+  );
 
   return (
     <>
-      <Section title="Events" action={<Button variant="add" onClick={addEvent}>+ Add event</Button>}>
-        {log.events.length === 0 && <p className="text-sm text-gray-500">No events yet.</p>}
+      <Section title="Notable Events" action={<Button variant="add" onClick={addEvent}>+ Event</Button>}>
+        {log.events.length === 0 && <p className="text-sm text-haze">Nothing logged yet — add sightings, battles and finds.</p>}
         <div className="space-y-2">
           {log.events.map((ev, i) => (
             <div key={ev.id} className="flex items-center gap-2">
@@ -22,46 +28,32 @@ export function PatrolFields() {
                 value={ev.count}
                 onChange={(e) => updateEvent(ev.id, { count: Math.max(1, parseInt(e.target.value) || 1) })}
               />
-              <span className="text-gray-400">×</span>
-              <TextInput aria-label="Event" placeholder="Event…" value={ev.text} onChange={(e) => updateEvent(ev.id, { text: e.target.value })} />
+              <span className="text-haze">×</span>
+              <TextInput aria-label="Event" placeholder="e.g. Skeleton Galleon sunk" value={ev.text} onChange={(e) => updateEvent(ev.id, { text: e.target.value })} />
               <RemoveButton label={`Remove event ${i + 1}`} onClick={() => removeEvent(ev.id)} />
             </div>
           ))}
         </div>
       </Section>
 
-      <Section title="Loot">
+      <Section title="Spoils & Cargo">
         <div className="grid grid-cols-3 items-end gap-3">
-          <Field label="Start Gold">
-            <TextInput inputMode="numeric" placeholder="0" value={log.startGold} onChange={(e) => set("startGold", e.target.value)} />
-          </Field>
-          <Field label="End Gold">
-            <TextInput inputMode="numeric" placeholder="0" value={log.endGold} onChange={(e) => set("endGold", e.target.value)} />
-          </Field>
-          <Field label="Gold Earned">
-            <div className="flex gap-1">
-              <TextInput
-                inputMode="numeric"
-                placeholder="0"
-                value={goldEarned(log)}
-                onChange={(e) => set("goldEarnedOverride", e.target.value)}
-              />
+          {num("startGold", "Start gold")}
+          {num("endGold", "End gold")}
+          <Field label={auto ? "Gold earned · auto" : "Gold earned"}>
+            <div className="flex items-center gap-1">
+              <TextInput inputMode="numeric" placeholder="0" value={goldEarned(log)} onChange={(e) => set("goldEarnedOverride", e.target.value)} />
               {!auto && (
-                <button type="button" className="text-xs text-amber-400 hover:underline" title="Recalculate from start/end" onClick={() => set("goldEarnedOverride", null)}>
-                  auto
-                </button>
+                <IconButton label="Recalculate from start/end gold" tone="ember" onClick={() => set("goldEarnedOverride", null)}>
+                  <RotateCcw size={15} />
+                </IconButton>
               )}
             </div>
           </Field>
-          <Field label="Doubloons">
-            <TextInput inputMode="numeric" placeholder="0" value={log.doubloons} onChange={(e) => set("doubloons", e.target.value)} />
-          </Field>
-          <Field label="Ancient Coins">
-            <TextInput inputMode="numeric" placeholder="0" value={log.ancientCoins} onChange={(e) => set("ancientCoins", e.target.value)} />
-          </Field>
-          <Field label="Fish Caught">
-            <TextInput inputMode="numeric" placeholder="0" value={log.fish} onChange={(e) => set("fish", e.target.value)} />
-          </Field>
+          {num("doubloons", "Doubloons")}
+          {num("ancientCoins", "Ancient coins", "Optional")}
+          {num("fish", "Fish caught", "Optional")}
+          {num("tea", "Tea saved/dumped", "Optional")}
         </div>
       </Section>
     </>

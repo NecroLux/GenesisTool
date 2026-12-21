@@ -34,34 +34,36 @@ export function ExportBar() {
 
   return (
     <>
-      <div className="grid grid-cols-4 gap-2">
-        <Button variant="danger" onClick={() => setConfirmReset(true)} title="Reset log">
-          <RotateCcw size={18} /><span className="hidden sm:inline">Reset</span>
+      <div className="sticky bottom-3 z-20 flex flex-wrap items-center gap-2 rounded-lg border border-rigging bg-hull/95 p-2.5 shadow-xl shadow-black/40 backdrop-blur">
+        <Button variant="ghost" onClick={() => setConfirmReset(true)} title="Start a fresh log">
+          <RotateCcw size={16} /><span className="hidden sm:inline">New log</span>
         </Button>
-        <Button variant="discord" onClick={() => { setCopied(false); setCopyOpen(true); }} title="Discord message">
-          <DiscordIcon /><span className="hidden sm:inline">Discord</span>
-        </Button>
-        <Button variant="success" disabled={!!busy} onClick={() => run("Images", exportImages)} title="Export images">
-          <Download size={18} /><span className="hidden sm:inline">{busy?.startsWith("Images") ? busy : "Images"}</span>
-        </Button>
-        <Button variant="danger" disabled={!!busy} onClick={() => run("PDF", exportPdf)} title="Export PDF" className="!bg-[#e74c3c]">
-          <FileText size={18} /><span className="hidden sm:inline">{busy?.startsWith("PDF") ? busy : "PDF"}</span>
-        </Button>
+        <div className="ml-auto flex flex-1 justify-end gap-2 sm:flex-none">
+          <Button variant="discord" className="flex-1 sm:flex-none" onClick={() => { setCopied(false); setCopyOpen(true); }} title="Discord message">
+            <DiscordIcon /><span className="hidden sm:inline">Discord</span>
+          </Button>
+          <Button variant="export" className="flex-1 sm:flex-none" disabled={!!busy} onClick={() => run("Images", exportImages)} title="Export images">
+            <Download size={16} /><span className="hidden sm:inline">{busy?.startsWith("Images") ? busy : "Images"}</span>
+          </Button>
+          <Button variant="export" className="flex-1 sm:flex-none" disabled={!!busy} onClick={() => run("PDF", exportPdf)} title="Export PDF">
+            <FileText size={16} /><span className="hidden sm:inline">{busy?.startsWith("PDF") ? busy : "PDF"}</span>
+          </Button>
+        </div>
       </div>
 
       <Modal title="Discord Message" open={copyOpen} onClose={() => setCopyOpen(false)}>
-        <TextArea readOnly rows={14} value={message} className="font-mono text-sm" />
+        <TextArea readOnly rows={14} value={message} className="font-mono text-xs" />
         <div className="mt-4 flex justify-end gap-2">
           <Button variant="primary" onClick={async () => setCopied(await copyText(message))}>{copied ? "Copied ✓" : "Copy"}</Button>
-          <Button onClick={() => setCopyOpen(false)}>Close</Button>
+          <Button variant="secondary" onClick={() => setCopyOpen(false)}>Close</Button>
         </div>
       </Modal>
 
-      <Modal title="Reset log?" open={confirmReset} onClose={() => setConfirmReset(false)}>
-        <p className="text-gray-300">This clears the crew, entry, events, loot and dives. Your font and parchment settings are kept.</p>
+      <Modal title="Start a new log?" open={confirmReset} onClose={() => setConfirmReset(false)}>
+        <p className="text-mist">This clears the crew, entry, events, loot and dives. Your document style and roster are kept.</p>
         <div className="mt-4 flex justify-end gap-2">
-          <Button onClick={() => setConfirmReset(false)}>Cancel</Button>
-          <Button variant="danger" onClick={() => { useLogStore.getState().reset(); setConfirmReset(false); }}>Reset</Button>
+          <Button variant="secondary" onClick={() => setConfirmReset(false)}>Cancel</Button>
+          <Button variant="danger" onClick={() => { useLogStore.getState().reset(); setConfirmReset(false); }}>Clear log</Button>
         </div>
       </Modal>
     </>

@@ -49,12 +49,12 @@ export function eventLines(log: LogData): string[] {
 }
 
 export interface LootLine {
-  key: "gold" | "doubloons" | "ancientCoins" | "fish";
+  key: "gold" | "doubloons" | "ancientCoins" | "fish" | "tea";
   label: string;
   value: string;
 }
 
-/** Gold and doubloons always show; ancient coins and fish only when > 0. */
+/** Gold and doubloons always show; ancient coins, fish and tea only when > 0. */
 export function lootLines(log: LogData): LootLine[] {
   const lines: LootLine[] = [
     { key: "gold", label: "Gold", value: formatAmount(goldEarned(log)) },
@@ -63,5 +63,6 @@ export function lootLines(log: LogData): LootLine[] {
   if (parseAmount(log.ancientCoins) > 0)
     lines.push({ key: "ancientCoins", label: "Ancient Coins", value: formatAmount(log.ancientCoins) });
   if (parseAmount(log.fish) > 0) lines.push({ key: "fish", label: "Fish", value: formatAmount(log.fish) });
+  if (parseAmount(log.tea) > 0) lines.push({ key: "tea", label: "Tea Saved/Dumped", value: formatAmount(log.tea) });
   return lines;
 }
