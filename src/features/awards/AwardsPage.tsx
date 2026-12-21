@@ -179,7 +179,7 @@ export function AwardsPage() {
                     setSigner({ name: e.target.value, title: host ? hostPost(host.discordId) : signer.title });
                   }}
                 >
-                  <option value="" disabled>Choose a host</option>
+                  <option value="" disabled>Staff Member</option>
                   {hosts.map((h) => <option key={h.id} value={h.label}>{h.label}</option>)}
                   {signer.name && !hosts.some((h) => h.label === signer.name) && <option value={signer.name}>{signer.name}</option>}
                 </Select>

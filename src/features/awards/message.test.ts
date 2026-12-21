@@ -23,6 +23,7 @@ In recognition of honourable duty and exemplary conduct, it is my distinct honou
 Signed, 
 Chilli ${spice}
 *First Officer*
+USS Genesis
 
 <:Genesis:1487992816368877618> ***Ex Nihilo Creatus, Semper Invictus*** <:Genesis:1487992816368877618>`,
     );
@@ -44,7 +45,7 @@ Chilli ${spice}
   it("works without the optional emoji/title/role", () => {
     const msg = formatAwardMessage({ ...example, signer: { heading: "Hi", emoji: "", name: "Chilli", title: "" } });
     expect(msg.startsWith("## **Hi** \n")).toBe(true);
-    expect(msg).toContain("Signed, \nChilli\n\n<:Genesis:");
+    expect(msg).toContain("Signed, \nChilli\nUSS Genesis\n\n<:Genesis:");
   });
 });
 

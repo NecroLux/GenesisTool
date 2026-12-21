@@ -13,7 +13,7 @@ export interface DefaultHost {
 export const HOSTS_VERSION = 1;
 
 export const DEFAULT_HOSTS: DefaultHost[] = [
-  { post: "Ship CO", rank: "Lieutenant Colonel", name: "Squid", discordId: "775164920139874385" },
+  { post: "Commanding Officer", rank: "Lieutenant Colonel", name: "Squid", discordId: "775164920139874385" },
   { post: "First Officer", rank: "Midshipman", name: "Spice", discordId: "506086639077031949" },
   { post: "Chief of Ship", rank: "Senior Chief Petty Officer", name: "Aldamire", discordId: "399098882463629323" },
   { post: "Squad Leader", rank: "Petty Officer", name: "Ghastly", discordId: "341742869541027842" },

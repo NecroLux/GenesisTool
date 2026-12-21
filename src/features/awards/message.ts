@@ -1,5 +1,5 @@
 import { getAward, KIND_PLURAL } from "../../config/awards";
-import { getShip, DEFAULT_SHIP_ID } from "../../config/ships";
+import { getShip, DEFAULT_SHIP_ID, shipFullName } from "../../config/ships";
 import type { AwardDraft } from "./store";
 
 /** Accepts "1234", "<@1234>", "<@!1234>" or "@1234" and returns the bare numeric id. */
@@ -45,6 +45,7 @@ export function formatAwardMessage(draft: Pick<AwardDraft, "signer" | "recipient
     "Signed, ",
     [signer.name.trim(), emoji].filter(Boolean).join(" "),
     signer.title.trim() ? `*${signer.title.trim()}*` : "",
+    shipFullName(ship),
   ].filter((l) => l.trim()).join("\n");
 
   return [
