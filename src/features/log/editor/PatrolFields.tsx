@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { ArrowRight, ChevronRight } from "lucide-react";
 import { EmojiBar, EmojiGlyph } from "../../../shared/EmojiTextArea";
-import { Button, Field, RemoveButton, Section, TextInput } from "../../../shared/ui";
+import { ALL_EVENTS, EVENT_GROUPS } from "../../../config/events";
+import { Button, Field, RemoveButton, Section, Select, TextInput } from "../../../shared/ui";
 import { formatAmount, parseAmount } from "../../../lib/format";
 import { goldEarned } from "../logic";
 import { useLogStore } from "../store";
@@ -31,8 +32,25 @@ export function PatrolFields() {
 
   return (
     <>
-      <Section title="Notable Events" action={<Button variant="add" onClick={addEvent}>+ Event</Button>}>
-        {log.events.length === 0 && <p className="text-sm text-haze">Nothing logged yet. Add sightings, battles and finds.</p>}
+      <Section title="Notable Events" action={<Button variant="add" onClick={() => addEvent()}>+ Event</Button>}>
+        <Select
+          aria-label="Add a notable event"
+          value=""
+          onChange={(e) => {
+            if (e.target.value) addEvent(e.target.value);
+          }}
+        >
+          <option value="">Add an event…</option>
+          {EVENT_GROUPS.map((g) => (
+            <optgroup key={g.group} label={g.group}>
+              {g.events.map((name) => <option key={name} value={name}>{name}</option>)}
+            </optgroup>
+          ))}
+        </Select>
+        <datalist id="event-suggestions">
+          {ALL_EVENTS.map((name) => <option key={name} value={name} />)}
+        </datalist>
+        {log.events.length === 0 && <p className="text-sm text-haze">Nothing logged yet. Pick an event above, or use + Event for your own.</p>}
         <div className="space-y-2">
           {log.events.map((ev, i) => (
             <div key={ev.id} className={`rounded-md p-1 transition-colors ${target?.id === ev.id && log.events.length > 1 ? "bg-dusk-deep/20" : ""}`} onFocusCapture={() => setActiveEvent(ev.id)}>
@@ -46,7 +64,7 @@ export function PatrolFields() {
                   onChange={(e) => updateEvent(ev.id, { count: Math.max(1, parseInt(e.target.value) || 1) })}
                 />
                 <span className="text-haze">×</span>
-                <TextInput aria-label="Event" placeholder="e.g. Skeleton Fleet" value={ev.text} onChange={(e) => updateEvent(ev.id, { text: e.target.value })} />
+                <TextInput aria-label="Event" list="event-suggestions" placeholder="e.g. Skeleton Fleet" value={ev.text} onChange={(e) => updateEvent(ev.id, { text: e.target.value })} />
                 <RemoveButton label={`Remove event ${i + 1}`} onClick={() => removeEvent(ev.id)} />
               </div>
               <div className="mt-1 flex items-center gap-2 pl-[5.25rem] pr-9">

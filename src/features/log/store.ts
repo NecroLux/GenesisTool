@@ -42,7 +42,8 @@ interface LogActions {
   updateCrew: (id: string, patch: Partial<CrewMember>) => void;
   removeCrew: (id: string) => void;
 
-  addEvent: () => void;
+  /** Add an event; if one with the same text is already listed, its count goes up instead. */
+  addEvent: (text?: string) => void;
   updateEvent: (id: string, patch: Partial<LogEvent>) => void;
   removeEvent: (id: string) => void;
 
@@ -94,7 +95,15 @@ export const useLogStore = create<LogStore>()(
       removeCrew: (id) =>
         set((s) => ({ crew: s.crew.filter((c) => c.id !== id), hostId: s.hostId === id ? "" : s.hostId })),
 
-      addEvent: () => set((s) => ({ events: [...s.events, { id: uid(), count: 1, text: "", icons: "" }] })),
+      addEvent: (text = "") =>
+        set((s) => {
+          const same = text && s.events.find((e) => e.text.trim().toLowerCase() === text.toLowerCase());
+          if (same) return { events: s.events.map((e) => (e === same ? { ...e, count: e.count + 1 } : e)) };
+          // Reuse a blank last row rather than leaving it empty above the new event
+          const last = s.events.at(-1);
+          const events = text && last && !last.text.trim() && !last.icons?.trim() ? s.events.slice(0, -1) : s.events;
+          return { events: [...events, { id: uid(), count: 1, text, icons: "" }] };
+        }),
       updateEvent: (id, patch) => set((s) => ({ events: s.events.map((e) => (e.id === id ? { ...e, ...patch } : e)) })),
       removeEvent: (id) => set((s) => ({ events: s.events.filter((e) => e.id !== id) })),
 
