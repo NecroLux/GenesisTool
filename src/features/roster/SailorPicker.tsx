@@ -66,7 +66,7 @@ export function SailorPicker({ onPick, excludeIds = [], placeholder = "Add from 
                 {s.rank && <span className="label-caps mr-1.5 text-[12px] text-ember">{s.rank}</span>}
                 <span className="text-foam">{s.name}</span>
               </span>
-              {s.role && <span className="text-xs text-mist">{s.role}</span>}
+              {s.host && <span className="text-xs text-ember">Host</span>}
             </li>
           ))}
         </ul>

@@ -1,6 +1,6 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
-import { normalizeRole } from "../../config/roles";
+import { normalizeRank } from "../../config/ranks";
 import { upsertSailor, type Sailor, type SailorInput } from "./roster";
 
 interface RosterState {
@@ -39,7 +39,8 @@ export const useRoster = create<RosterState>()(
         const sailors = Array.isArray(p?.sailors)
           ? (p!.sailors as Partial<Sailor>[])
               .filter((s): s is Partial<Sailor> & Pick<Sailor, "id" | "name"> => !!s && typeof s.id === "string" && typeof s.name === "string")
-              .map((s): Sailor => ({ rank: "", discordId: "", notes: "", emoji: "", ...s, role: normalizeRole(s.role ?? "") }))
+              // Older saves also had role/notes/emoji; only the current fields are kept
+              .map((s): Sailor => ({ id: s.id, name: s.name, rank: normalizeRank(s.rank ?? ""), discordId: s.discordId ?? "", host: s.host === true }))
           : [];
         return { ...current, sailors };
       },

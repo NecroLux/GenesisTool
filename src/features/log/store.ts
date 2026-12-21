@@ -1,3 +1,4 @@
+import { normalizeRank } from "../../config/ranks";
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
 import { normalizeRole } from "../../config/roles";
@@ -35,7 +36,9 @@ interface LogActions {
 
   addCrew: () => void;
   /** Add a crew row pre-filled from a roster sailor (fills a blank last row instead of appending). */
-  addCrewFromSailor: (s: { id: string; rank: string; name: string; discordId: string; role: string; emoji?: string }) => void;
+  addCrewFromSailor: (s: SailorRef) => void;
+  /** Make a roster sailor the host, adding them to the crew if they are not on it yet. */
+  setHostFromSailor: (s: SailorRef) => void;
   updateCrew: (id: string, patch: Partial<CrewMember>) => void;
   removeCrew: (id: string) => void;
 
@@ -54,6 +57,18 @@ export type LogStore = LogData & LogActions;
 const STORAGE_KEY = "genesis-tool:log";
 const STORAGE_VERSION = 1;
 
+type SailorRef = { id: string; rank: string; name: string; discordId: string };
+// Roles change every voyage, so crew added from the roster start without one
+const crewFromSailor = (s: SailorRef): CrewMember => ({
+  id: uid(), sailorId: s.id, rank: s.rank, name: s.name, discordId: s.discordId, role: "", isRep: false,
+});
+/** Fill a blank last row instead of appending. */
+const withRow = (crew: CrewMember[], row: CrewMember) => {
+  const last = crew.at(-1);
+  const lastBlank = last && !last.name.trim() && !last.rank && !last.discordId.trim() && !last.role;
+  return lastBlank ? [...crew.slice(0, -1), row] : [...crew, row];
+};
+
 export const useLogStore = create<LogStore>()(
   persist(
     (set) => ({
@@ -66,10 +81,14 @@ export const useLogStore = create<LogStore>()(
       addCrew: () => set((s) => ({ crew: [...s.crew, emptyCrewMember()] })),
       addCrewFromSailor: (sailor) =>
         set((s) => {
-          const row: CrewMember = { id: uid(), sailorId: sailor.id, rank: sailor.rank, name: sailor.name, discordId: sailor.discordId, role: sailor.role, isRep: false, emoji: sailor.emoji || undefined };
-          const last = s.crew.at(-1);
-          const lastBlank = last && !last.name.trim() && !last.rank && !last.discordId.trim() && !last.role;
-          return { crew: lastBlank ? [...s.crew.slice(0, -1), row] : [...s.crew, row] };
+          return { crew: withRow(s.crew, crewFromSailor(sailor)) };
+        }),
+      setHostFromSailor: (sailor) =>
+        set((s) => {
+          const existing = s.crew.find((c) => c.sailorId === sailor.id || (!!sailor.discordId && c.discordId.trim() === sailor.discordId));
+          if (existing) return { hostId: existing.id };
+          const row = crewFromSailor(sailor);
+          return { crew: withRow(s.crew, row), hostId: row.id };
         }),
       updateCrew: (id, patch) => set((s) => ({ crew: s.crew.map((c) => (c.id === id ? { ...c, ...patch } : c)) })),
       removeCrew: (id) =>
@@ -125,6 +144,6 @@ export function sanitize(input: unknown): Partial<LogData> {
       : typeof v === typeof d;
     if (ok) out[k] = v;
   }
-  if (Array.isArray(out.crew)) out.crew = (out.crew as CrewMember[]).map((c) => ({ ...c, role: normalizeRole(String(c?.role ?? "")) }));
+  if (Array.isArray(out.crew)) out.crew = (out.crew as CrewMember[]).map((c) => ({ ...c, rank: normalizeRank(String(c?.rank ?? "")), role: normalizeRole(String(c?.role ?? "")) }));
   return out as Partial<LogData>;
 }

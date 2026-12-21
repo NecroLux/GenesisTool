@@ -13,6 +13,12 @@ interface Actions {
 }
 
 const str = (v: unknown, d: string) => (typeof v === "string" ? v : d);
+/** Carry an insignia saved for the old Able Seaman/Seawoman ranks over to Able. */
+const withAble = (v: unknown) => {
+  const m = { ...((v ?? {}) as Record<string, unknown>) };
+  if (typeof m.Able !== "string" || !m.Able) m.Able = m["Able Seaman"] || m["Able Seawoman"] || "";
+  return m;
+};
 const strMap = (v: unknown, d: Record<string, string>) =>
   Object.fromEntries(Object.entries(d).map(([k, def]) => [k, str((v as Record<string, unknown> | undefined)?.[k], def)]));
 
@@ -41,7 +47,7 @@ export const useEmojis = create<EmojiSettings & Actions>()(
           ship: str(p.ship, d.ship),
           loot: strMap(p.loot, d.loot) as EmojiSettings["loot"],
           roles: strMap(p.roles, d.roles),
-          ranks: strMap(p.ranks, d.ranks),
+          ranks: strMap(withAble(p.ranks), d.ranks),
           quick: Array.isArray(p.quick) ? p.quick.filter((c): c is string => typeof c === "string") : [],
         };
       },

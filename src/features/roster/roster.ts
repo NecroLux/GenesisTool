@@ -1,6 +1,5 @@
 /** Pure roster logic — matching and merging sailors. No React, fully unit-tested. */
-import { rankTier } from "../../config/ranks";
-import { normalizeRole } from "../../config/roles";
+import { normalizeRank, rankTier } from "../../config/ranks";
 import { uid } from "../../lib/format";
 
 export interface Sailor {
@@ -8,11 +7,8 @@ export interface Sailor {
   rank: string;
   name: string;
   discordId: string;
-  /** Preferred role, pre-filled when added to a crew */
-  role: string;
-  notes: string;
-  /** Emoji before this sailor in Discord logs (blank = ship emoji) */
-  emoji: string;
+  /** Hosts are offered in the host dropdown on the log page */
+  host: boolean;
 }
 
 export type SailorInput = Partial<Omit<Sailor, "id">> & { name: string };
@@ -43,22 +39,18 @@ export function upsertSailor(roster: Sailor[], input: SailorInput & { sailorId?:
     const updated: Sailor = {
       ...existing,
       name: clean(input.name) || existing.name,
-      rank: clean(input.rank) || existing.rank,
+      rank: normalizeRank(clean(input.rank)) || existing.rank,
       discordId: digits(input.discordId ?? "") || existing.discordId,
-      role: clean(input.role) || existing.role,
-      notes: input.notes !== undefined ? input.notes : existing.notes,
-      emoji: clean(input.emoji) || existing.emoji,
+      host: input.host ?? existing.host,
     };
     return { roster: roster.map((s) => (s.id === existing.id ? updated : s)), sailor: updated };
   }
   const sailor: Sailor = {
     id: uid(),
     name: clean(input.name),
-    rank: clean(input.rank),
+    rank: normalizeRank(clean(input.rank)),
     discordId: digits(input.discordId ?? ""),
-    role: clean(input.role),
-    notes: input.notes ?? "",
-    emoji: clean(input.emoji),
+    host: input.host ?? false,
   };
   return { roster: [...roster, sailor], sailor };
 }
@@ -95,11 +87,9 @@ export function parseRosterFile(json: string): SailorInput[] {
     .filter((x): x is Record<string, unknown> => !!x && typeof x === "object")
     .map((x) => ({
       name: String(x.name ?? "").trim(),
-      rank: String(x.rank ?? ""),
+      rank: normalizeRank(String(x.rank ?? "")),
       discordId: String(x.discordId ?? ""),
-      role: normalizeRole(String(x.role ?? "")),
-      notes: String(x.notes ?? ""),
-      emoji: String(x.emoji ?? ""),
+      host: x.host === true,
     }))
     .filter((x) => x.name);
 }

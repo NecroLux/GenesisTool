@@ -1,8 +1,6 @@
 import { useRef, useState } from "react";
 import { Download, Search, Upload, Users } from "lucide-react";
 import { RANKS } from "../../config/ranks";
-import { ROLES } from "../../config/roles";
-import { EmojiField } from "../../shared/EmojiTextArea";
 import { Button, Modal, Panel, RemoveButton, Section, Select, TextInput } from "../../shared/ui";
 import { parseRosterFile, searchRoster, type Sailor } from "./roster";
 import { useRoster } from "./store";
@@ -17,7 +15,7 @@ function download(text: string, name: string) {
 export function RosterPage() {
   const { sailors, save, update, remove, importMany } = useRoster();
   const [query, setQuery] = useState("");
-  const [draft, setDraft] = useState({ rank: "", name: "", discordId: "", role: "" });
+  const [draft, setDraft] = useState({ rank: "", name: "", discordId: "", host: false });
   const [toRemove, setToRemove] = useState<Sailor | null>(null);
   const [notice, setNotice] = useState("");
   const file = useRef<HTMLInputElement>(null);
@@ -26,7 +24,7 @@ export function RosterPage() {
   const add = () => {
     if (!draft.name.trim()) return;
     save(draft);
-    setDraft({ rank: "", name: "", discordId: "", role: "" });
+    setDraft({ rank: "", name: "", discordId: "", host: false });
   };
 
   return (
@@ -72,17 +70,17 @@ export function RosterPage() {
 
       <Panel>
         <Section title="Enlist a sailor">
-          <div className="grid grid-cols-2 gap-2 md:grid-cols-[11rem_1fr_1fr_8rem_auto]">
+          <div className="grid grid-cols-2 gap-2 md:grid-cols-[11rem_1fr_1fr_auto_auto]">
             <Select aria-label="Rank" value={draft.rank} onChange={(e) => setDraft({ ...draft, rank: e.target.value })}>
               <option value="">Rank</option>
               {RANKS.map((r) => <option key={r.name} value={r.name}>{r.name}</option>)}
             </Select>
             <TextInput aria-label="Name" placeholder="Name" value={draft.name} onChange={(e) => setDraft({ ...draft, name: e.target.value })} onKeyDown={(e) => e.key === "Enter" && add()} />
             <TextInput aria-label="Discord ID" placeholder="Discord ID" inputMode="numeric" value={draft.discordId} onChange={(e) => setDraft({ ...draft, discordId: e.target.value })} onKeyDown={(e) => e.key === "Enter" && add()} />
-            <Select aria-label="Preferred role" value={draft.role} onChange={(e) => setDraft({ ...draft, role: e.target.value })}>
-              <option value="">Role</option>
-              {ROLES.map((r) => <option key={r.name} value={r.name}>{r.short}</option>)}
-            </Select>
+            <label className="flex h-10 items-center gap-1.5 px-1 text-xs whitespace-nowrap text-mist" title="Hosts appear in the host dropdown on the log page">
+              <input type="checkbox" className="h-4 w-4 accent-[var(--color-ember)]" checked={draft.host} onChange={(e) => setDraft({ ...draft, host: e.target.checked })} />
+              HOST
+            </label>
             <Button variant="primary" className="col-span-2 md:col-span-1" disabled={!draft.name.trim()} onClick={add}>Enlist</Button>
           </div>
         </Section>
@@ -108,21 +106,17 @@ export function RosterPage() {
           ) : (
             <div className="space-y-1.5">
               {list.map((s) => (
-                <div key={s.id} className="grid grid-cols-2 items-center gap-2 rounded-md border border-rigging/60 bg-deck/40 p-2 md:grid-cols-[10rem_1fr_1fr_7.5rem_9rem_1fr_auto] md:border-0 md:bg-transparent md:p-0">
+                <div key={s.id} className="grid grid-cols-2 items-center gap-2 rounded-md border border-rigging/60 bg-deck/40 p-2 md:grid-cols-[11rem_1fr_1fr_auto_auto] md:border-0 md:bg-transparent md:p-0">
                   <Select aria-label="Rank" value={s.rank} onChange={(e) => update(s.id, { rank: e.target.value })}>
                     <option value="">Rank</option>
                     {RANKS.map((r) => <option key={r.name} value={r.name}>{r.name}</option>)}
                   </Select>
                   <TextInput aria-label="Name" value={s.name} onChange={(e) => update(s.id, { name: e.target.value })} />
                   <TextInput aria-label="Discord ID" placeholder="Discord ID" inputMode="numeric" value={s.discordId} onChange={(e) => update(s.id, { discordId: e.target.value.replace(/\D/g, "") })} />
-                  <Select aria-label="Preferred role" value={s.role} onChange={(e) => update(s.id, { role: e.target.value })}>
-                    <option value="">Role</option>
-                    {ROLES.map((r) => <option key={r.name} value={r.name}>{r.short}</option>)}
-                  </Select>
-                  <div title="Emoji before this sailor in Discord logs (blank = Genesis)">
-                    <EmojiField label="Discord emoji" placeholder="Ship emoji" value={s.emoji} onChange={(v) => update(s.id, { emoji: v.trim() })} />
-                  </div>
-                  <TextInput aria-label="Notes" placeholder="Notes" value={s.notes} onChange={(e) => update(s.id, { notes: e.target.value })} />
+                  <label className="flex h-10 items-center gap-1.5 px-1 text-xs whitespace-nowrap text-mist" title="Hosts appear in the host dropdown on the log page">
+                    <input type="checkbox" className="h-4 w-4 accent-[var(--color-ember)]" checked={s.host} onChange={(e) => update(s.id, { host: e.target.checked })} />
+                    HOST
+                  </label>
                   <div className="justify-self-end"><RemoveButton label={`Remove ${s.name}`} onClick={() => setToRemove(s)} /></div>
                 </div>
               ))}

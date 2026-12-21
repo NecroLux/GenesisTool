@@ -2,8 +2,8 @@ import { describe, expect, it } from "vitest";
 import { findSailor, isSynced, parseRosterFile, searchRoster, upsertSailor, type Sailor } from "./roster";
 
 const base: Sailor[] = [
-  { id: "a", name: "John Blackhook", rank: "Admiral", discordId: "123456789012345678", role: "Helm", notes: "", emoji: "" },
-  { id: "b", name: "Erik Saltbeard", rank: "Seaman", discordId: "", role: "", notes: "", emoji: "" },
+  { id: "a", name: "John Blackhook", rank: "Admiral", discordId: "123456789012345678", host: true },
+  { id: "b", name: "Erik Saltbeard", rank: "Seaman", discordId: "", host: false },
 ];
 
 describe("roster", () => {
@@ -17,7 +17,7 @@ describe("roster", () => {
   it("updates an existing sailor without blanking saved fields", () => {
     const { roster, sailor } = upsertSailor(base, { name: "Erik Saltbeard", rank: "Able Seaman", discordId: "" });
     expect(roster).toHaveLength(2);
-    expect(sailor).toMatchObject({ id: "b", rank: "Able Seaman" });
+    expect(sailor).toMatchObject({ id: "b", rank: "Able", host: false });
     const again = upsertSailor(base, { name: "John Blackhook", rank: "", discordId: "" }).sailor;
     expect(again.rank).toBe("Admiral");
     expect(again.discordId).toBe("123456789012345678");
@@ -39,6 +39,16 @@ describe("roster", () => {
     expect(searchRoster(base, "").map((s) => s.id)).toEqual(["a", "b"]);
     expect(searchRoster(base, "salt").map((s) => s.id)).toEqual(["b"]);
     expect(searchRoster(base, "", ["a"]).map((s) => s.id)).toEqual(["b"]);
+  });
+
+  it("keeps the host flag unless it is changed", () => {
+    expect(upsertSailor(base, { name: "John Blackhook" }).sailor.host).toBe(true);
+    expect(upsertSailor(base, { name: "Erik Saltbeard", host: true }).sailor.host).toBe(true);
+  });
+
+  it("parses exported files, merging old Able ranks and ignoring retired fields", () => {
+    const [s] = parseRosterFile(JSON.stringify([{ name: "Necro", rank: "Able Seawoman", role: "Helm", notes: "x", host: true }]));
+    expect(s).toEqual({ name: "Necro", rank: "Able", discordId: "", host: true });
   });
 
   it("parses exported files and rejects junk", () => {

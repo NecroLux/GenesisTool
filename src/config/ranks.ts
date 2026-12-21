@@ -9,8 +9,7 @@ export const RANKS = [
   { name: "Seawoman", tier: 2 },
   { name: "Marine", tier: 3 },
   { name: "Lance Corporal", tier: 4 },
-  { name: "Able Seaman", tier: 5 },
-  { name: "Able Seawoman", tier: 5 },
+  { name: "Able", tier: 5 },
   { name: "Corporal", tier: 6 },
   { name: "Junior Petty Officer", tier: 7 },
   { name: "Staff Sergeant", tier: 8 },
@@ -45,4 +44,9 @@ const tierByName = new Map<string, number>(RANKS.map((r) => [r.name, r.tier]));
 /** Seniority tier for a rank; unknown/empty ranks sort lowest. */
 export function rankTier(rank: string): number {
   return tierByName.get(rank) ?? -1;
+}
+
+/** Older saves used "Able Seaman"/"Able Seawoman"; the Genesis now uses a single "Able" rank. */
+export function normalizeRank(rank: string): string {
+  return rank === "Able Seaman" || rank === "Able Seawoman" ? "Able" : rank;
 }

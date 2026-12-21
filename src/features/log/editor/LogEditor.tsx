@@ -2,6 +2,8 @@ import { SHIPS } from "../../../config/ships";
 import { EmojiTextArea } from "../../../shared/EmojiTextArea";
 import { Field, Panel, Section, Select, TextInput } from "../../../shared/ui";
 import { sortedCrew } from "../logic";
+import { sortRoster, type Sailor } from "../../roster/roster";
+import { useRoster } from "../../roster/store";
 import { useLogStore } from "../store";
 import type { LogMode } from "../types";
 import { CrewEditor } from "./CrewEditor";
@@ -11,6 +13,14 @@ import { SkirmishFields } from "./SkirmishFields";
 
 export function LogEditor() {
   const log = useLogStore();
+  const roster = useRoster((s) => s.sailors);
+  const setHostFromSailor = useLogStore((s) => s.setHostFromSailor);
+  const crewRowFor = (s: Sailor) => log.crew.find((c) => c.name.trim() && (c.sailorId === s.id || (!!s.discordId && c.discordId.trim() === s.discordId)));
+  const hosts = sortRoster(roster.filter((s) => s.host)).map((s) => {
+    const row = crewRowFor(s);
+    return { value: row ? row.id : `sailor:${s.id}`, label: [s.rank, s.name].filter(Boolean).join(" "), rowId: row?.id };
+  });
+  const otherCrew = sortedCrew(log.crew).filter((c) => !hosts.some((h) => h.rowId === c.id));
   const { set } = log;
 
   return (
@@ -56,11 +66,26 @@ export function LogEditor() {
         <Section title="Sign-off">
           <div className="grid gap-3 sm:grid-cols-2">
             <Field label="Host (signs the log)">
-              <Select value={log.hostId} onChange={(e) => set("hostId", e.target.value)}>
+              <Select
+                value={log.hostId}
+                onChange={(e) => {
+                  const v = e.target.value;
+                  const sailor = v.startsWith("sailor:") ? roster.find((s) => s.id === v.slice(7)) : undefined;
+                  if (sailor) setHostFromSailor(sailor);
+                  else set("hostId", v);
+                }}
+              >
                 <option value="" disabled>Select host</option>
-                {sortedCrew(log.crew).map((c) => (
-                  <option key={c.id} value={c.id}>{c.rank ? `${c.rank} ` : ""}{c.name}</option>
-                ))}
+                {hosts.length > 0 && (
+                  <optgroup label="Hosts">
+                    {hosts.map(({ value, label }) => <option key={value} value={value}>{label}</option>)}
+                  </optgroup>
+                )}
+                {otherCrew.length > 0 && (
+                  <optgroup label="Crew">
+                    {otherCrew.map((c) => <option key={c.id} value={c.id}>{[c.rank, c.name].filter(Boolean).join(" ")}</option>)}
+                  </optgroup>
+                )}
               </Select>
             </Field>
             <Field label="Tagline">

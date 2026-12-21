@@ -15,7 +15,7 @@ export function CrewEditor() {
   const saveSailor = useRoster((s) => s.save);
 
   const saveToRoster = (c: CrewMember) => {
-    const sailor = saveSailor({ sailorId: c.sailorId, name: c.name, rank: c.rank, discordId: c.discordId, role: c.role });
+    const sailor = saveSailor({ sailorId: c.sailorId, name: c.name, rank: c.rank, discordId: c.discordId });
     updateCrew(c.id, { sailorId: sailor.id });
   };
   const unsaved = crew.filter((c) => c.name.trim() && !isSynced(roster, { ...c }));

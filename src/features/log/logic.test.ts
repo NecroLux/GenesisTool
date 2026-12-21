@@ -60,7 +60,7 @@ describe("discord message", () => {
     ...DEFAULT_EMOJI_SETTINGS,
     loot: { gold: "<:Gold:1>", doubloons: "<:Doubloon:2>", ancientCoins: "<:AC:3>", fish: "🐟", tea: "🫖" },
     roles: { Helm: "<:Wheel:4>", Cannons: "<:Cannon:5>", Carpenter: "<:Planks:6>", Flex: "<:Sword:7>" },
-    ranks: { ...DEFAULT_EMOJI_SETTINGS.ranks, Midshipman: "<:MID:8>", "Junior Petty Officer": "<:JPO:9>", "Able Seaman": "<:AB:10>" },
+    ranks: { ...DEFAULT_EMOJI_SETTINGS.ranks, Midshipman: "<:MID:8>", "Junior Petty Officer": "<:JPO:9>", Able: "<:AB:10>" },
   };
 
   it("reproduces the Genesis patrol log post", () => {
@@ -80,9 +80,9 @@ describe("discord message", () => {
       ],
       crew: [
         { id: "a", name: "Allspice", rank: "Midshipman", discordId: "100000000000000001", role: "Carpenter", isRep: false },
-        { id: "b", name: "Necringle", rank: "Able Seaman", discordId: "100000000000000003", role: "Cannons", isRep: false },
+        { id: "b", name: "Necringle", rank: "Able", discordId: "100000000000000003", role: "Cannons", isRep: false },
         { id: "c", name: "Jelly", rank: "Junior Petty Officer", discordId: "100000000000000002", role: "Helm", isRep: false },
-        { id: "d", name: "Rov", rank: "Able Seaman", discordId: "100000000000000004", role: "Flex", isRep: false, emoji: "<:Crown:14>" },
+        { id: "d", name: "Rov", rank: "Able", discordId: "100000000000000004", role: "Flex", isRep: false, emoji: "<:Crown:14>" },
       ],
       hostId: "a",
     };
