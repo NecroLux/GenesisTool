@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { findSailor, isSynced, parseRosterFile, searchRoster, upsertSailor, type Sailor } from "./roster";
+import { findSailor, isSynced, parseRosterFile, searchRoster, seedHosts, upsertSailor, type Sailor } from "./roster";
 
 const base: Sailor[] = [
   { id: "a", name: "John Blackhook", rank: "Admiral", discordId: "123456789012345678", host: true },
@@ -49,6 +49,17 @@ describe("roster", () => {
   it("parses exported files, merging old Able ranks and ignoring retired fields", () => {
     const [s] = parseRosterFile(JSON.stringify([{ name: "Necro", rank: "Able Seawoman", role: "Helm", notes: "x", host: true }]));
     expect(s).toEqual({ name: "Necro", rank: "Able", discordId: "", host: true });
+  });
+
+  it("adds built-in hosts once, marking existing sailors instead of duplicating them", () => {
+    const hosts = [
+      { rank: "Petty Officer", name: "Ghastly", discordId: "341742869541027842" },
+      { rank: "Rear Admiral", name: "Someone Else", discordId: "123456789012345678" },
+    ];
+    const roster = seedHosts([{ ...base[0]!, host: false }, base[1]!], hosts);
+    expect(roster).toHaveLength(3);
+    expect(roster.find((s) => s.id === "a")).toMatchObject({ name: "John Blackhook", rank: "Admiral", host: true });
+    expect(roster.find((s) => s.name === "Ghastly")).toMatchObject({ rank: "Petty Officer", host: true });
   });
 
   it("parses exported files and rejects junk", () => {

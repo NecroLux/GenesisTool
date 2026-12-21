@@ -55,6 +55,21 @@ export function upsertSailor(roster: Sailor[], input: SailorInput & { sailorId?:
   return { roster: [...roster, sailor], sailor };
 }
 
+/**
+ * Add the built-in hosts. A host already on the roster (same Discord ID) is just marked as a host;
+ * their saved name and rank are kept.
+ */
+export function seedHosts(roster: Sailor[], hosts: { rank: string; name: string; discordId: string }[]): Sailor[] {
+  let out = roster;
+  for (const h of hosts) {
+    const existing = out.find((s) => digits(s.discordId) === digits(h.discordId));
+    out = existing
+      ? out.map((s) => (s === existing ? { ...s, host: true } : s))
+      : upsertSailor(out, { ...h, host: true }).roster;
+  }
+  return out;
+}
+
 /** Is the given crew/recipient data already fully reflected in the roster? */
 export function isSynced(roster: Sailor[], q: { sailorId?: string; name: string; rank?: string; discordId?: string }): boolean {
   const s = findSailor(roster, q);

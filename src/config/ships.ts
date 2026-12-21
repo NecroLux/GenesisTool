@@ -29,6 +29,27 @@ export const SHIPS: ShipConfig[] = [
     discordEmoji: "<:Genesis:1487992816368877618>",
     watermark: { width: 0.62, opacity: 0.13 },
   },
+  // Auxiliaries: no art of their own yet, so they carry the Genesis crest, motto and emoji
+  {
+    id: "nebula",
+    name: "Nebula",
+    prefix: "USS",
+    logo: "ships/genesis.webp",
+    motto: "Ex Nihilo Creatus, Semper Invictus",
+    discordEmoji: "<:Genesis:1487992816368877618>",
+    auxiliaryTo: "Genesis",
+    watermark: { width: 0.62, opacity: 0.13 },
+  },
+  {
+    id: "exodus",
+    name: "Exodus",
+    prefix: "USS",
+    logo: "ships/genesis.webp",
+    motto: "Ex Nihilo Creatus, Semper Invictus",
+    discordEmoji: "<:Genesis:1487992816368877618>",
+    auxiliaryTo: "Genesis",
+    watermark: { width: 0.62, opacity: 0.13 },
+  },
 ];
 
 export const DEFAULT_SHIP_ID = SHIPS[0]!.id;
