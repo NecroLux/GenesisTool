@@ -11,7 +11,7 @@ export interface ShipConfig {
   logo: string;
   /** Default tagline shown under the host signature when no tagline is entered */
   motto: string;
-  /** Discord custom emoji wrapped around the motto in the Discord message */
+  /** Discord custom emoji (full <:name:id> form) wrapped around the motto in Discord messages */
   discordEmoji: string;
   /** If set, the Discord message reads "…aboard the USS X, auxiliary to the USS <auxiliaryTo>" */
   auxiliaryTo?: string;
@@ -26,9 +26,8 @@ export const SHIPS: ShipConfig[] = [
     prefix: "USS",
     // TODO: replace placeholder crest (currently a copy of the Gullinbursti art)
     logo: "ships/genesis.png",
-    // TODO: set the Genesis motto
-    motto: "",
-    discordEmoji: ":Genesis:",
+    motto: "Ex Nihilo Creatus, Semper Invictus",
+    discordEmoji: "<:Genesis:1487992816368877618>",
     watermark: { width: 0.5, opacity: 0.2 },
   },
 ];

@@ -56,7 +56,7 @@ describe("discord message", () => {
     expect(msg).toContain("3x Merchant Vessel Encountered");
     expect(msg).toContain("<@234567890> - Gunner :Cannon:"); // Gunner emoji was missing in the old tool
     expect(msg).toContain("<@567890123> - Helm :Wheel: [REP]");
-    expect(msg).toMatch(/:Genesis: Fortune favours the bold :Genesis:$/);
+    expect(msg).toMatch(/<:Genesis:\d+> Fortune favours the bold <:Genesis:\d+>$/);
   });
   it("skirmish", () => {
     const msg = formatDiscordMessage(sampleLog("skirmish"));
