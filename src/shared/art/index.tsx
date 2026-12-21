@@ -118,14 +118,36 @@ export function Ornament({ width = 320, color = PAGE.accentInk }: { width?: numb
 }
 
 /** Tea crate icon for the loot ledger. */
-export function TeaIcon({ size = 32 }: { size?: number }) {
+/** Teapot for tea saved; a cracked red teapot with a shard broken off for tea dumped. */
+export function TeaIcon({ size = 32, broken = false }: { size?: number; broken?: boolean }) {
+  const c = broken
+    ? { body: "#b83a32", shade: "#7d2019", line: "#4a130e", trim: "#e2b45a", hi: "#e87a6d" }
+    : { body: "#3f7f8c", shade: "#265760", line: "#163238", trim: "#e2b45a", hi: "#86c0c9" };
   return (
     <svg width={size} height={size} viewBox="0 0 32 32" aria-hidden="true">
-      <rect x="4" y="9" width="24" height="18" rx="1.5" fill="#a8743f" stroke="#5a3a1c" strokeWidth="1.4" />
-      <path d="M4 15 H28 M4 21 H28" stroke="#5a3a1c" strokeWidth="1" />
-      <path d="M8 9 L8 27 M24 9 L24 27" stroke="#7a4f27" strokeWidth="1" />
-      <path d="M16 3 C11 5 11 9 16 9 C21 9 21 5 16 3 Z" fill="#4f7a3a" stroke="#2f4f22" strokeWidth="1" />
-      <path d="M16 4 V9" stroke="#2f4f22" strokeWidth="0.8" />
+      {/* handle */}
+      <path d="M8.5 13.5 C2.5 13 2.5 22.5 8.5 21.5" fill="none" stroke={c.line} strokeWidth="3.2" strokeLinecap="round" />
+      <path d="M8.5 13.5 C2.5 13 2.5 22.5 8.5 21.5" fill="none" stroke={c.shade} strokeWidth="1.8" strokeLinecap="round" />
+      {/* spout */}
+      <path d="M23.5 15.5 C27 15 28.5 12 29.6 9.2 L31 9.8 C30.2 14 28.4 19.6 24.5 21 Z" fill={c.shade} stroke={c.line} strokeWidth="1" strokeLinejoin="round" />
+      {/* body */}
+      <path d="M7.5 15 C7.5 9.8 24.5 9.8 24.5 15 L24.5 19.5 C24.5 26 7.5 26 7.5 19.5 Z" fill={c.body} stroke={c.line} strokeWidth="1.1" />
+      <path d="M10 14.5 C10.5 12.6 13 12 15 12" fill="none" stroke={c.hi} strokeWidth="1.3" strokeLinecap="round" opacity="0.8" />
+      <path d="M7.9 17 H24.1" stroke={c.trim} strokeWidth="1" />
+      {/* foot */}
+      <path d="M10.5 24.2 H21.5 L20.6 26.6 H11.4 Z" fill={c.shade} stroke={c.line} strokeWidth="1" strokeLinejoin="round" />
+      {/* lid + knob */}
+      <path d="M10.6 11.6 C11 8.4 21 8.4 21.4 11.6 Z" fill={c.shade} stroke={c.line} strokeWidth="1" strokeLinejoin="round" />
+      <circle cx="16" cy="7.4" r="1.7" fill={c.trim} stroke={c.line} strokeWidth="0.9" />
+      {broken && (
+        <>
+          {/* missing chunk and crack */}
+          <path d="M24.5 17.2 L21.2 18.6 L22.4 20.6 L20.4 22.2 L22.6 24.4 C23.8 23.2 24.5 21.6 24.5 19.5 Z" fill="#2a0c09" stroke={c.line} strokeWidth="0.9" strokeLinejoin="round" />
+          <path d="M21.2 18.6 L18.6 16.4 L19.4 14.6 L17.2 12.4" fill="none" stroke={c.line} strokeWidth="1" strokeLinejoin="round" />
+          {/* the shard that broke off */}
+          <path d="M26.2 25.4 L29.6 24 L29 27.4 L26.8 28.2 Z" fill={c.body} stroke={c.line} strokeWidth="0.9" strokeLinejoin="round" />
+        </>
+      )}
     </svg>
   );
 }

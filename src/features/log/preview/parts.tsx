@@ -103,7 +103,7 @@ export function Loot({ log }: { log: LogData }) {
           const icon = LOOT_ICONS[l.key];
           return (
             <div key={l.key} className="flex items-center gap-2.5">
-              {icon ? <img src={asset(icon)} alt="" className="h-9 w-9" /> : <TeaIcon size={36} />}
+              {icon ? <img src={asset(icon)} alt="" className="h-9 w-9" /> : <TeaIcon size={36} broken={l.key === "teaDumped"} />}
               <div className="leading-none">
                 <div style={f.body(30)}>{l.value}</div>
                 <div style={{ fontFamily: "'Cinzel', serif", fontSize: 11, letterSpacing: "0.12em", fontWeight: 700, color: PAGE.accentInk, marginTop: 4 }}>
