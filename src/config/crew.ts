@@ -18,3 +18,8 @@ export const DEFAULT_HOSTS: DefaultHost[] = [
   { post: "Chief of Ship", rank: "Senior Chief Petty Officer", name: "Aldamire", discordId: "399098882463629323" },
   { post: "Squad Leader", rank: "Petty Officer", name: "Ghastly", discordId: "341742869541027842" },
 ];
+
+/** A built-in host's post (e.g. "First Officer"), used to pre-fill the award signer's title. */
+export function hostPost(discordId: string): string {
+  return DEFAULT_HOSTS.find((h) => h.discordId === discordId.replace(/\D/g, ""))?.post ?? "";
+}

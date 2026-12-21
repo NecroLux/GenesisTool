@@ -5,7 +5,8 @@ import { DiscordPreview } from "../../shared/DiscordPreview";
 import { EmojiGlyph, EmojiTextArea } from "../../shared/EmojiTextArea";
 import { copyText } from "../../shared/export";
 import { Button, Field, IconButton, Modal, Panel, RemoveButton, Section, Select, TextArea, TextInput } from "../../shared/ui";
-import { isSynced } from "../roster/roster";
+import { hostPost } from "../../config/crew";
+import { isSynced, sortRoster } from "../roster/roster";
 import { SailorPicker } from "../roster/SailorPicker";
 import { useRoster } from "../roster/store";
 import { cleanId, formatAwardMessage, isValidDiscordId } from "./message";
@@ -67,6 +68,7 @@ export function AwardsPage() {
   const draft = useAwardStore();
   const { signer, setSigner, recipients, addRecipient, updateRecipient, removeRecipient, awards, updateAward, removeAward, clearDraft, note, setNote } = draft;
   const roster = useRoster((s) => s.sailors);
+  const hosts = sortRoster(roster.filter((s) => s.host)).map((s) => ({ ...s, label: [s.rank, s.name].filter(Boolean).join(" ") }));
   const saveSailor = useRoster((s) => s.save);
   const message = useMemo(() => formatAwardMessage(draft), [draft]);
   const names = useMemo(
@@ -168,8 +170,19 @@ export function AwardsPage() {
         <Panel>
           <Section title="Signed by · remembered">
             <div className="grid gap-3 sm:grid-cols-[1fr_1fr_10rem]">
-              <Field label="Name">
-                <TextInput placeholder="e.g. Midshipman Allspice" value={signer.name} onChange={(e) => setSigner({ name: e.target.value })} />
+              <Field label="Signed by">
+                <Select
+                  value={signer.name}
+                  onChange={(e) => {
+                    const host = hosts.find((h) => h.label === e.target.value);
+                    // Pre-fill the title from the host's post; still editable afterwards
+                    setSigner({ name: e.target.value, title: host ? hostPost(host.discordId) : signer.title });
+                  }}
+                >
+                  <option value="" disabled>Choose a host</option>
+                  {hosts.map((h) => <option key={h.id} value={h.label}>{h.label}</option>)}
+                  {signer.name && !hosts.some((h) => h.label === signer.name) && <option value={signer.name}>{signer.name}</option>}
+                </Select>
               </Field>
               <Field label="Title">
                 <TextInput placeholder="e.g. First Officer" value={signer.title} onChange={(e) => setSigner({ title: e.target.value })} />
