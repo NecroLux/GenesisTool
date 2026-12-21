@@ -2,6 +2,7 @@ import { useRef, useState } from "react";
 import { Download, Search, Upload, Users } from "lucide-react";
 import { RANKS } from "../../config/ranks";
 import { ROLES } from "../../config/roles";
+import { EmojiField } from "../../shared/EmojiTextArea";
 import { Button, Modal, Panel, RemoveButton, Section, Select, TextInput } from "../../shared/ui";
 import { parseRosterFile, searchRoster, type Sailor } from "./roster";
 import { useRoster } from "./store";
@@ -107,7 +108,7 @@ export function RosterPage() {
           ) : (
             <div className="space-y-1.5">
               {list.map((s) => (
-                <div key={s.id} className="grid grid-cols-2 items-center gap-2 rounded-md border border-rigging/60 bg-deck/40 p-2 md:grid-cols-[11rem_1fr_1fr_8rem_1fr_auto] md:border-0 md:bg-transparent md:p-0">
+                <div key={s.id} className="grid grid-cols-2 items-center gap-2 rounded-md border border-rigging/60 bg-deck/40 p-2 md:grid-cols-[10rem_1fr_1fr_7.5rem_9rem_1fr_auto] md:border-0 md:bg-transparent md:p-0">
                   <Select aria-label="Rank" value={s.rank} onChange={(e) => update(s.id, { rank: e.target.value })}>
                     <option value="">Rank</option>
                     {RANKS.map((r) => <option key={r.name}>{r.name}</option>)}
@@ -118,6 +119,9 @@ export function RosterPage() {
                     <option value="">Role</option>
                     {ROLES.map((r) => <option key={r.name}>{r.name}</option>)}
                   </Select>
+                  <div title="Emoji before this sailor in Discord logs (blank = Genesis)">
+                    <EmojiField label="Discord emoji" placeholder="Ship emoji" value={s.emoji} onChange={(v) => update(s.id, { emoji: v.trim() })} />
+                  </div>
                   <TextInput aria-label="Notes" placeholder="Notes" value={s.notes} onChange={(e) => update(s.id, { notes: e.target.value })} />
                   <div className="justify-self-end"><RemoveButton label={`Remove ${s.name}`} onClick={() => setToRemove(s)} /></div>
                 </div>

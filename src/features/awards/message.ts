@@ -25,7 +25,7 @@ export function awardNoun(awardIds: string[]): string {
   return awardIds.length > 1 ? KIND_PLURAL[kind] : kind;
 }
 
-export function formatAwardMessage(draft: AwardDraft, shipId = DEFAULT_SHIP_ID): string {
+export function formatAwardMessage(draft: Pick<AwardDraft, "signer" | "recipients" | "awards"> & { note?: string }, shipId = DEFAULT_SHIP_ID): string {
   const { signer } = draft;
   const ship = getShip(shipId);
   const emoji = signer.emoji.trim();
@@ -54,7 +54,8 @@ export function formatAwardMessage(draft: AwardDraft, shipId = DEFAULT_SHIP_ID):
     `## ${wrap(`**${signer.heading.trim() || "Commendations"}**`)} `,
     `In recognition of honourable duty and exemplary conduct, it is my distinct honour to deliver the following ${noun} to ${who}, ${sailor} of hearty spirit & valour:`,
     awardLines,
+    draft.note?.trim() ?? "",
     signed,
     `${ship.discordEmoji} ***${ship.motto}*** ${ship.discordEmoji}`,
-  ].join("\n\n");
+  ].filter(Boolean).join("\n\n");
 }

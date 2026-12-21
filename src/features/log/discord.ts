@@ -1,33 +1,53 @@
+import { DEFAULT_EMOJI_SETTINGS, type EmojiSettings } from "../../config/emojis";
 import { getShip, shipFullName } from "../../config/ships";
-import { roleEmoji } from "../../config/roles";
-import { ordinal } from "../../lib/format";
-import { eventLines, host, lootLines, sortedCrew, tagline } from "./logic";
+import { formatAmount, ordinal, parseAmount } from "../../lib/format";
+import { goldEarned, host, sortedCrew, tagline } from "./logic";
 import type { LogData } from "./types";
 
-const LOOT_EMOJI = { gold: ":Gold:", doubloons: ":Doubloons:", ancientCoins: ":AncientCoin:", fish: ":fish:", tea: ":tea:" } as const;
-
-export function formatDiscordMessage(log: LogData): string {
+/**
+ * The Genesis Discord log post, e.g.
+ *   **@Host's Official Log (Patrol) for the 42nd Voyage of the USS Genesis.**
+ *   …entry… / **Requisition:** / **Events:** / **Crew:** / motto footer
+ */
+export function formatDiscordMessage(log: LogData, e: EmojiSettings = DEFAULT_EMOJI_SETTINGS): string {
   const ship = getShip(log.shipId);
-  const hostMention = host(log)?.discordId ? `<@${host(log)!.discordId}>` : "@host";
+  const h = host(log);
+  const hostMention = h?.discordId.trim() ? `<@${h.discordId.trim()}>` : h?.name.trim() || "@host";
   const voyage = ordinal(log.voyageNumber) || "nth";
   const modeLabel = log.mode === "patrol" ? "Patrol" : "Skirmish";
   const aux = ship.auxiliaryTo ? `, auxiliary to the ${ship.prefix} ${ship.auxiliaryTo}` : "";
+  const shipEmoji = e.ship.trim() || ship.discordEmoji;
 
   const crew =
     sortedCrew(log.crew)
-      .filter((c) => c.discordId.trim())
-      .map((c) => `<@${c.discordId.trim()}> - ${[c.role, roleEmoji(c.role)].filter(Boolean).join(" ")}${c.isRep ? " [REP]" : ""}`)
+      .map((c) => {
+        const who = c.discordId.trim() ? `<@${c.discordId.trim()}>` : c.name.trim();
+        const prefix = `${c.emoji?.trim() || shipEmoji}${e.ranks[c.rank]?.trim() ?? ""}`;
+        const role = c.role ? ` - ${[c.role, e.roles[c.role]?.trim()].filter(Boolean).join(" ")}` : "";
+        return `${prefix}${who}${role}${c.isRep ? " [REP]" : ""}`;
+      })
       .join("\n") || "No crew assigned";
 
   const sections: string[] = [
-    `${hostMention}'s log of the ${voyage} voyage (${modeLabel}) aboard the ${shipFullName(ship)}${aux}.`,
-    `**Entry Log**\n${log.body.trim()}`,
+    `**${hostMention}'s Official Log (${modeLabel}) for the ${voyage} Voyage of the ${shipFullName(ship)}${aux}.**`,
+    log.body.trim(),
   ];
 
   if (log.mode === "patrol") {
-    const loot = lootLines(log).map((l) => `${LOOT_EMOJI[l.key]} ${l.label}: ${l.value}`).join("\n");
-    sections.push(`**Loot Confiscated:**\n${loot}`);
-    sections.push(`**Events:**\n${eventLines(log).join("\n") || "None"}`);
+    const amount = (emoji: string, label: string, v: string) => `${emoji.trim() || label} : ${formatAmount(v)}`;
+    const loot = [
+      amount(e.loot.gold, "Gold", goldEarned(log)),
+      amount(e.loot.doubloons, "Doubloons", log.doubloons),
+      amount(e.loot.ancientCoins, "Ancient Coins", log.ancientCoins),
+    ];
+    if (parseAmount(log.fish) > 0) loot.push(amount(e.loot.fish, "Fish", log.fish));
+    if (parseAmount(log.tea) > 0) loot.push(`Tea Crates: ${formatAmount(log.tea)}${e.loot.tea.trim() ? ` ${e.loot.tea.trim()}` : ""}`);
+    const events = log.events
+      .filter((ev) => ev.text.trim())
+      .map((ev) => `${ev.text.trim()} x${ev.count}${ev.icons?.trim() ? ` ${ev.icons.trim()}` : ""}`)
+      .join("\n");
+    sections.push(`**Requisition:**\n${loot.join("\n")}`);
+    sections.push(`**Events:**\n${events || "None"}`);
     sections.push(`**Crew:**\n${crew}`);
   } else {
     const dives =
@@ -35,12 +55,11 @@ export function formatDiscordMessage(log: LogData): string {
         .map((d, i) => `${i + 1}. ${d.ourTeam} vs ${d.enemyTeam} (${d.outcome})${d.notes.trim() ? ` - ${d.notes.trim()}` : ""}`)
         .join("\n") || "No dives recorded";
     sections.push(`**Team:** ${log.ourTeam}`);
-    sections.push(`**Crew:**\n${crew}`);
     sections.push(`**Dives:**\n${dives}`);
+    sections.push(`**Crew:**\n${crew}`);
   }
 
+  const body = sections.filter(Boolean).join("\n\n");
   const motto = tagline(log);
-  if (motto) sections.push(`${ship.discordEmoji} ${motto} ${ship.discordEmoji}`);
-
-  return sections.join("\n\n");
+  return motto ? `${body}\n\n\n${shipEmoji} ***${motto}*** ${shipEmoji}` : body;
 }

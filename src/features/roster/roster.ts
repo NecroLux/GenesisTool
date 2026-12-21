@@ -1,5 +1,6 @@
 /** Pure roster logic — matching and merging sailors. No React, fully unit-tested. */
 import { rankTier } from "../../config/ranks";
+import { normalizeRole } from "../../config/roles";
 import { uid } from "../../lib/format";
 
 export interface Sailor {
@@ -10,6 +11,8 @@ export interface Sailor {
   /** Preferred role, pre-filled when added to a crew */
   role: string;
   notes: string;
+  /** Emoji before this sailor in Discord logs (blank = ship emoji) */
+  emoji: string;
 }
 
 export type SailorInput = Partial<Omit<Sailor, "id">> & { name: string };
@@ -44,6 +47,7 @@ export function upsertSailor(roster: Sailor[], input: SailorInput & { sailorId?:
       discordId: digits(input.discordId ?? "") || existing.discordId,
       role: clean(input.role) || existing.role,
       notes: input.notes !== undefined ? input.notes : existing.notes,
+      emoji: clean(input.emoji) || existing.emoji,
     };
     return { roster: roster.map((s) => (s.id === existing.id ? updated : s)), sailor: updated };
   }
@@ -54,6 +58,7 @@ export function upsertSailor(roster: Sailor[], input: SailorInput & { sailorId?:
     discordId: digits(input.discordId ?? ""),
     role: clean(input.role),
     notes: input.notes ?? "",
+    emoji: clean(input.emoji),
   };
   return { roster: [...roster, sailor], sailor };
 }
@@ -92,8 +97,9 @@ export function parseRosterFile(json: string): SailorInput[] {
       name: String(x.name ?? "").trim(),
       rank: String(x.rank ?? ""),
       discordId: String(x.discordId ?? ""),
-      role: String(x.role ?? ""),
+      role: normalizeRole(String(x.role ?? "")),
       notes: String(x.notes ?? ""),
+      emoji: String(x.emoji ?? ""),
     }))
     .filter((x) => x.name);
 }

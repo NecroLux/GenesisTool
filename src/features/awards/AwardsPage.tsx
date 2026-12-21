@@ -2,6 +2,7 @@ import { useMemo, useState } from "react";
 import { BookmarkCheck, BookmarkPlus, Copy } from "lucide-react";
 import { AWARD_GROUPS, AWARDS, getAward } from "../../config/awards";
 import { DiscordPreview } from "../../shared/DiscordPreview";
+import { EmojiTextArea } from "../../shared/EmojiTextArea";
 import { copyText } from "../../shared/export";
 import { Button, Field, IconButton, Modal, Panel, RemoveButton, Section, Select, TextArea, TextInput } from "../../shared/ui";
 import { isSynced } from "../roster/roster";
@@ -64,13 +65,17 @@ function AwardPicker() {
 
 export function AwardsPage() {
   const draft = useAwardStore();
-  const { signer, setSigner, recipients, addRecipient, updateRecipient, removeRecipient, awards, updateAward, removeAward, clearDraft } = draft;
+  const { signer, setSigner, recipients, addRecipient, updateRecipient, removeRecipient, awards, updateAward, removeAward, clearDraft, note, setNote } = draft;
   const roster = useRoster((s) => s.sailors);
   const saveSailor = useRoster((s) => s.save);
   const message = useMemo(() => formatAwardMessage(draft), [draft]);
+  const signerSailor = roster.find((s) => s.discordId && s.discordId === cleanId(signer.discordId));
   const names = useMemo(
-    () => Object.fromEntries(recipients.filter((r) => r.name.trim()).map((r) => [cleanId(r.discordId), r.name.trim()])),
-    [recipients],
+    () => ({
+      ...(signerSailor ? { [signerSailor.discordId]: signerSailor.name } : {}),
+      ...Object.fromEntries(recipients.filter((r) => r.name.trim()).map((r) => [cleanId(r.discordId), r.name.trim()])),
+    }),
+    [recipients, signerSailor],
   );
   const [copied, setCopied] = useState(false);
   const [confirmClear, setConfirmClear] = useState(false);
@@ -134,7 +139,13 @@ export function AwardsPage() {
                         <RemoveButton label={`Remove ${def.name}`} onClick={() => removeAward(a.id)} />
                       </div>
                     </div>
-                    <TextArea rows={3} aria-label={`${def.name} citation`} value={a.citation} onChange={(e) => updateAward(a.id, { citation: e.target.value })} />
+                    <EmojiTextArea
+                      rows={3}
+                      aria-label={`${def.name} citation`}
+                      value={a.citation}
+                      onChange={(v) => updateAward(a.id, { citation: v })}
+                      extra={[signer.emoji.trim()]}
+                    />
                     <details className="text-sm text-mist">
                       <summary className="cursor-pointer select-none text-xs hover:text-foam">Requirements</summary>
                       <div className="mt-2"><AwardInfo id={def.id} /></div>
@@ -143,6 +154,16 @@ export function AwardsPage() {
                 );
               })}
             </div>
+          </Section>
+          <Section title="Personal message · optional">
+            <EmojiTextArea
+              rows={3}
+              aria-label="Personal message"
+              placeholder="Add a few words of your own. They appear after the citation, above your signature."
+              value={note}
+              onChange={setNote}
+              extra={[signer.emoji.trim()]}
+            />
           </Section>
         </Panel>
 
@@ -180,8 +201,8 @@ export function AwardsPage() {
       </div>
 
       <div className="space-y-3">
-        <div className="label-caps px-1 text-xs text-mist">Preview</div>
-        <DiscordPreview text={message} names={names} />
+        <div className="label-caps px-1 text-[13px] text-mist">Preview</div>
+        <DiscordPreview text={message} names={names} author={{ name: signerSailor ? [signerSailor.rank, signerSailor.name].filter(Boolean).join(" ") : "" }} />
         <details className="rounded-lg border border-rigging/70 bg-hull/80 p-3 text-sm">
           <summary className="cursor-pointer select-none text-mist hover:text-foam">Raw message</summary>
           <TextArea readOnly rows={14} value={message} className="mt-2 font-mono text-xs" />
@@ -189,7 +210,7 @@ export function AwardsPage() {
       </div>
 
       <Modal title="Clear this commendation?" open={confirmClear} onClose={() => setConfirmClear(false)}>
-        <p className="text-mist">This clears the recipients and decorations. Your signature details are kept.</p>
+        <p className="text-mist">This clears the recipients, decorations and personal message. Your signature details are kept.</p>
         <div className="mt-5 flex justify-end gap-2">
           <Button variant="secondary" onClick={() => setConfirmClear(false)}>Cancel</Button>
           <Button variant="danger" onClick={() => { clearDraft(); setConfirmClear(false); }}>Clear</Button>

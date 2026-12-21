@@ -11,12 +11,16 @@ export interface CrewMember {
   discordId: string;
   role: string;
   isRep: boolean;
+  /** Emoji shown before this sailor in Discord (defaults to the ship emoji) */
+  emoji?: string;
 }
 
 export interface LogEvent {
   id: string;
   count: number;
   text: string;
+  /** Emojis appended to the event line in Discord */
+  icons?: string;
 }
 
 export interface Dive {

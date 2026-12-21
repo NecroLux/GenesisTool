@@ -5,7 +5,23 @@ import { fontStack, useAppearance } from "../../../shared/appearance";
 import { Ornament, TeaIcon } from "../../../shared/art";
 import { kickerStyle } from "../../../shared/page/layout";
 import { host, lootLines, sortedCrew, tagline } from "../logic";
-import type { Dive, LogData } from "../types";
+import type { Dive, LogData, LogEvent } from "../types";
+import { customEmojiUrl, splitEmoji, stripDiscordEmoji } from "../../../config/emojis";
+
+/** Inline text with Discord custom emojis drawn as images (Discord CDN allows cross-origin export). */
+function RichEmoji({ text, size }: { text: string; size: number }) {
+  return (
+    <span className="inline-flex items-center gap-0.5 align-middle">
+      {splitEmoji(text).map((p, i) =>
+        "emoji" in p ? (
+          <img key={i} src={customEmojiUrl(p.emoji)} alt="" crossOrigin="anonymous" width={size} height={size} style={{ display: "inline-block" }} />
+        ) : (
+          <span key={i}>{p.text.trim()}</span>
+        ),
+      )}
+    </span>
+  );
+}
 import { fontScale } from "../../../config/appearance";
 
 function useFonts() {
@@ -59,14 +75,19 @@ export function CrewManifest({ log }: { log: LogData }) {
   );
 }
 
-export function EventsList({ lines }: { lines: string[] }) {
+export function EventsList({ events }: { events: LogEvent[] }) {
   const f = useFonts();
+  const list = events.filter((e) => e.text.trim());
   return (
     <div>
       <SectionLabel>Notable Events</SectionLabel>
       <ul className="space-y-1.5" style={f.body(22)}>
-        {lines.length === 0 && <li>Calm seas — nothing of note.</li>}
-        {lines.map((l, i) => <li key={i} className="leading-snug">{l}</li>)}
+        {list.length === 0 && <li>Calm seas — nothing of note.</li>}
+        {list.map((e) => (
+          <li key={e.id} className="leading-snug">
+            {e.count}× {stripDiscordEmoji(e.text).trim()} {e.icons && <RichEmoji text={e.icons} size={22} />}
+          </li>
+        ))}
       </ul>
     </div>
   );

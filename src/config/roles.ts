@@ -1,14 +1,15 @@
 export const ROLES = [
   { name: "Helm", discordEmoji: ":Wheel:" },
-  { name: "Gunner", discordEmoji: ":Cannon:" },
+  { name: "Cannons", discordEmoji: ":Cannon:" },
   { name: "Carpenter", discordEmoji: ":Planks:" },
   { name: "Flex", discordEmoji: ":SwordFight:" },
 ] as const;
 
 export type RoleName = (typeof ROLES)[number]["name"];
 
-export function roleEmoji(role: string): string {
-  return ROLES.find((r) => r.name === role)?.discordEmoji ?? "";
+/** Older saves used "Gunner"; the Genesis calls it "Cannons". */
+export function normalizeRole(role: string): string {
+  return role === "Gunner" ? "Cannons" : role;
 }
 
 export const FACTIONS = [

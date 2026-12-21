@@ -63,6 +63,6 @@ export function lootLines(log: LogData): LootLine[] {
   if (parseAmount(log.ancientCoins) > 0)
     lines.push({ key: "ancientCoins", label: "Ancient Coins", value: formatAmount(log.ancientCoins) });
   if (parseAmount(log.fish) > 0) lines.push({ key: "fish", label: "Fish", value: formatAmount(log.fish) });
-  if (parseAmount(log.tea) > 0) lines.push({ key: "tea", label: "Tea Saved/Dumped", value: formatAmount(log.tea) });
+  if (parseAmount(log.tea) > 0) lines.push({ key: "tea", label: "Tea Crates", value: formatAmount(log.tea) });
   return lines;
 }

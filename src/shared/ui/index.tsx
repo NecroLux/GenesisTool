@@ -1,4 +1,4 @@
-import type { ButtonHTMLAttributes, InputHTMLAttributes, ReactNode, SelectHTMLAttributes, TextareaHTMLAttributes } from "react";
+import type { ComponentProps, ButtonHTMLAttributes, InputHTMLAttributes, ReactNode, SelectHTMLAttributes } from "react";
 import { X } from "lucide-react";
 
 const control =
@@ -26,7 +26,7 @@ export function TextInput({ className = "", ...props }: InputHTMLAttributes<HTML
   return <input type="text" className={`${control} ${className}`} {...props} />;
 }
 
-export function TextArea({ className = "", ...props }: TextareaHTMLAttributes<HTMLTextAreaElement>) {
+export function TextArea({ className = "", ...props }: ComponentProps<"textarea">) {
   return <textarea className={`${control} h-auto py-2 leading-relaxed ${className}`} {...props} />;
 }
 
@@ -80,7 +80,7 @@ export function Section({ title, children, action }: { title: string; children: 
         <svg width="10" height="10" viewBox="-5 -5 10 10" className="shrink-0" aria-hidden="true">
           <path d="M0 -5 L1.2 -1.2 L5 0 L1.2 1.2 L0 5 L-1.2 1.2 L-5 0 L-1.2 -1.2 Z" fill="var(--color-ember)" />
         </svg>
-        <h3 className="label-caps text-[13px] font-semibold text-foam">{title}</h3>
+        <h3 className="label-caps text-[15px] text-foam">{title}</h3>
         <div className="rule-rope flex-1" />
         {action}
       </div>

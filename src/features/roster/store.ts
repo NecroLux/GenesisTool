@@ -1,5 +1,6 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
+import { normalizeRole } from "../../config/roles";
 import { upsertSailor, type Sailor, type SailorInput } from "./roster";
 
 interface RosterState {
@@ -38,7 +39,7 @@ export const useRoster = create<RosterState>()(
         const sailors = Array.isArray(p?.sailors)
           ? (p!.sailors as Partial<Sailor>[])
               .filter((s): s is Partial<Sailor> & Pick<Sailor, "id" | "name"> => !!s && typeof s.id === "string" && typeof s.name === "string")
-              .map((s): Sailor => ({ rank: "", discordId: "", role: "", notes: "", ...s }))
+              .map((s): Sailor => ({ rank: "", discordId: "", notes: "", emoji: "", ...s, role: normalizeRole(s.role ?? "") }))
           : [];
         return { ...current, sailors };
       },

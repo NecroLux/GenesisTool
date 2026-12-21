@@ -2,6 +2,7 @@ import { FONTS, FRAMES, PARCHMENTS, type FontName } from "../config/appearance";
 import { sampleLog } from "../features/log/sampleData";
 import { useLogStore } from "../features/log/store";
 import { useAppearance } from "./appearance";
+import { DiscordEmojiSettings } from "./DiscordEmojiSettings";
 import { Button, Field, Modal, Section, Select } from "./ui";
 
 export function SettingsModal({ open, onClose }: { open: boolean; onClose: () => void }) {
@@ -34,6 +35,7 @@ export function SettingsModal({ open, onClose }: { open: boolean; onClose: () =>
           </div>
           <Button variant="ghost" className="!h-8 !px-2 text-xs" onClick={a.restoreDefaults}>Restore Genesis defaults</Button>
         </Section>
+        <DiscordEmojiSettings />
         <Section title="Sample data">
           <p className="text-sm text-mist">Replaces the current log so you can try things out.</p>
           <div className="flex gap-2">

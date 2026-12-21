@@ -5,7 +5,7 @@ import type { AwardDraft } from "./store";
 
 const spice = "<:spice:1470481987356594288>";
 
-const example: AwardDraft = {
+const example: Omit<AwardDraft, "note"> = {
   signer: { heading: "Scoville Citationssss!", emoji: spice, discordId: "506086639077031949", title: "First Officer", roleId: "977935623774162954" },
   recipients: [{ id: "r", name: "", discordId: "<@1275270213058822205>" }],
   awards: [{ id: "a", awardId: "honorable-voyager", citation: getAward("honorable-voyager")!.citation }],
@@ -45,6 +45,16 @@ Signed,
     const msg = formatAwardMessage({ ...example, signer: { heading: "Hi", emoji: "", discordId: "506086639077031949", title: "", roleId: "" } });
     expect(msg.startsWith("## **Hi** \n")).toBe(true);
     expect(msg).toContain("Signed, \n<@506086639077031949> \n\n<:Genesis:");
+  });
+});
+
+describe("personal message", () => {
+  it("goes between the citations and the signature, keeping the default citation", () => {
+    const msg = formatAwardMessage({ ...example, note: "Proud to have you aboard, sailor. <:spice:1470481987356594288>" });
+    expect(msg).toContain("abandonment of duty.\n\nProud to have you aboard, sailor. <:spice:1470481987356594288>\n\nSigned, ");
+  });
+  it("is omitted when blank", () => {
+    expect(formatAwardMessage({ ...example, note: "   " })).toBe(formatAwardMessage(example));
   });
 });
 

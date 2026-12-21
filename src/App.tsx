@@ -30,7 +30,7 @@ export default function App() {
             <img src={asset("img/genesis-emblem.webp")} alt="" width={48} height={48} className="h-12 w-12 drop-shadow-[0_0_10px_rgba(224,132,58,0.35)]" />
             <div className="leading-tight">
               <div className="font-display text-xl font-bold tracking-[0.28em] text-foam sm:text-2xl">GENESIS</div>
-              <div className="label-caps hidden text-[10px] text-ember/90 sm:block">{motto}</div>
+              <div className="label-caps hidden text-[12px] text-ember/90 sm:block">{motto}</div>
             </div>
           </a>
 

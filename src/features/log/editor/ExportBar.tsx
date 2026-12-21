@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Download, FileText, RotateCcw } from "lucide-react";
+import { emojiSnapshot } from "../../../shared/emojiStore";
 import { copyText, exportImages, exportPdf, findPages } from "../../../shared/export";
 import { Button, Modal, TextArea } from "../../../shared/ui";
 import { formatDiscordMessage } from "../discord";
@@ -17,7 +18,7 @@ export function ExportBar() {
   const [copyOpen, setCopyOpen] = useState(false);
   const [copied, setCopied] = useState(false);
   const [confirmReset, setConfirmReset] = useState(false);
-  const message = copyOpen ? formatDiscordMessage(useLogStore.getState()) : "";
+  const message = copyOpen ? formatDiscordMessage(useLogStore.getState(), emojiSnapshot()) : "";
 
   const run = async (label: string, fn: typeof exportPdf) => {
     if (busy) return;

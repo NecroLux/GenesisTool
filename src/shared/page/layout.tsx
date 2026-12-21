@@ -35,14 +35,14 @@ export const titleTextStyle = (font: string): CSSProperties => ({
 });
 
 /** Fixed-height parts of the first-page header (kicker, gaps, ornament). Title height is measured. */
-const HEADER = { top: 6, kicker: 22, kickerGap: 12, ornamentGap: 16, ornament: 20, bottom: 22 } as const;
+const HEADER = { top: 6, kicker: 26, kickerGap: 10, ornamentGap: 16, ornament: 20, bottom: 22 } as const;
 export const HEADER_FIXED_HEIGHT = Object.values(HEADER).reduce((a, b) => a + b, 0);
 
 export const kickerStyle: CSSProperties = {
   fontFamily: "'Cinzel', serif",
   fontWeight: 700,
-  fontSize: 15,
-  letterSpacing: "0.32em",
+  fontSize: 18,
+  letterSpacing: "0.22em",
   textTransform: "uppercase",
   color: PAGE.accentInk,
   textAlign: "center",

@@ -2,8 +2,8 @@ import { describe, expect, it } from "vitest";
 import { findSailor, isSynced, parseRosterFile, searchRoster, upsertSailor, type Sailor } from "./roster";
 
 const base: Sailor[] = [
-  { id: "a", name: "John Blackhook", rank: "Admiral", discordId: "123456789012345678", role: "Helm", notes: "" },
-  { id: "b", name: "Erik Saltbeard", rank: "Seaman", discordId: "", role: "", notes: "" },
+  { id: "a", name: "John Blackhook", rank: "Admiral", discordId: "123456789012345678", role: "Helm", notes: "", emoji: "" },
+  { id: "b", name: "Erik Saltbeard", rank: "Seaman", discordId: "", role: "", notes: "", emoji: "" },
 ];
 
 describe("roster", () => {

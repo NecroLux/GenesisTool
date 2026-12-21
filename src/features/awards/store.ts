@@ -20,6 +20,8 @@ export interface AwardDraft {
   signer: Signer;
   recipients: Recipient[];
   awards: SelectedAward[];
+  /** Optional personal message from the awarding officer, after the citations */
+  note: string;
 }
 
 const defaultSigner = (): Signer => ({ heading: "Genesis Commendations", emoji: "", discordId: "", title: "", roleId: "" });
@@ -34,6 +36,7 @@ interface Actions {
   updateAward: (id: string, patch: Partial<SelectedAward>) => void;
   removeAward: (id: string) => void;
   clearDraft: () => void;
+  setNote: (note: string) => void;
 }
 
 export const useAwardStore = create<AwardDraft & Actions>()(
@@ -42,6 +45,8 @@ export const useAwardStore = create<AwardDraft & Actions>()(
       signer: defaultSigner(),
       recipients: [emptyRecipient()],
       awards: [],
+      note: "",
+      setNote: (note) => set({ note }),
       setSigner: (patch) => set((s) => ({ signer: { ...s.signer, ...patch } })),
       addRecipient: () => set((s) => ({ recipients: [...s.recipients, emptyRecipient()] })),
       updateRecipient: (id, patch) => set((s) => ({ recipients: s.recipients.map((r) => (r.id === id ? { ...r, ...patch } : r)) })),
@@ -49,12 +54,12 @@ export const useAwardStore = create<AwardDraft & Actions>()(
       addAward: (awardId, citation) => set((s) => ({ awards: [...s.awards, { id: uid(), awardId, citation }] })),
       updateAward: (id, patch) => set((s) => ({ awards: s.awards.map((a) => (a.id === id ? { ...a, ...patch } : a)) })),
       removeAward: (id) => set((s) => ({ awards: s.awards.filter((a) => a.id !== id) })),
-      clearDraft: () => set({ recipients: [emptyRecipient()], awards: [] }),
+      clearDraft: () => set({ recipients: [emptyRecipient()], awards: [], note: "" }),
     }),
     {
       name: "genesis-tool:awards",
       version: 1,
-      partialize: ({ signer, recipients, awards }) => ({ signer, recipients, awards }),
+      partialize: ({ signer, recipients, awards, note }) => ({ signer, recipients, awards, note }),
       merge: (persisted, current) => {
         const p = (persisted ?? {}) as Partial<AwardDraft>;
         return {
@@ -62,6 +67,7 @@ export const useAwardStore = create<AwardDraft & Actions>()(
           signer: { ...current.signer, ...(p.signer && typeof p.signer === "object" ? p.signer : {}) },
           recipients: Array.isArray(p.recipients) && p.recipients.length ? p.recipients : current.recipients,
           awards: Array.isArray(p.awards) ? p.awards : current.awards,
+          note: typeof p.note === "string" ? p.note : "",
         };
       },
     },

@@ -4,6 +4,8 @@ import { formatDiscordMessage } from "./discord";
 import { goldEarned, logTitle, lootLines, sortedCrew } from "./logic";
 import { sampleLog } from "./sampleData";
 import { defaultLog, sanitize } from "./store";
+import { DEFAULT_EMOJI_SETTINGS, type EmojiSettings } from "../../config/emojis";
+import type { LogData } from "./types";
 
 describe("ordinal", () => {
   it.each([[1, "1st"], [2, "2nd"], [3, "3rd"], [4, "4th"], [11, "11th"], [12, "12th"], [13, "13th"], [21, "21st"], [112, "112th"]])(
@@ -52,21 +54,80 @@ describe("title", () => {
 });
 
 describe("discord message", () => {
-  it("patrol", () => {
-    const msg = formatDiscordMessage(sampleLog("patrol"));
-    expect(msg).toContain("<@123456789>'s log of the 5th voyage (Patrol) aboard the USS Genesis.");
-    expect(msg).toContain(":Gold: Gold: 5,250");
-    expect(msg).toContain("3x Merchant Vessel Encountered");
-    expect(msg).toContain(":tea: Tea Saved/Dumped: 4");
-    expect(msg).toContain("<@234567890> - Gunner :Cannon:"); // Gunner emoji was missing in the old tool
-    expect(msg).toContain("<@567890123> - Helm :Wheel: [REP]");
-    expect(msg).toMatch(/<:Genesis:\d+> Fortune favours the bold <:Genesis:\d+>$/);
+  const G = "<:Genesis:1487992816368877618>";
+  const emojis: EmojiSettings = {
+    ...DEFAULT_EMOJI_SETTINGS,
+    loot: { gold: "<:Gold:1>", doubloons: "<:Doubloon:2>", ancientCoins: "<:AC:3>", fish: "🐟", tea: "🫖" },
+    roles: { Helm: "<:Wheel:4>", Cannons: "<:Cannon:5>", Carpenter: "<:Planks:6>", Flex: "<:Sword:7>" },
+    ranks: { ...DEFAULT_EMOJI_SETTINGS.ranks, Midshipman: "<:MID:8>", "Junior Petty Officer": "<:JPO:9>", "Able Seaman": "<:AB:10>" },
+  };
+
+  it("reproduces the Genesis patrol log post", () => {
+    const log: LogData = {
+      ...defaultLog(),
+      voyageNumber: "42",
+      body: "At first light we awoke at Dagger Tooth Outpost.\n\nWith our coffers suitably filled, we dismissed the crew.",
+      startGold: "",
+      endGold: "",
+      goldEarnedOverride: "548198",
+      doubloons: "0",
+      ancientCoins: "0",
+      tea: "3",
+      events: [
+        { id: "1", count: 1, text: "Gilded voyage for Athenas Fortune", icons: "<:Flag:11> <:Map:12>" },
+        { id: "2", count: 1, text: "Skeleton Fleet", icons: "<:SkS:13><:SkS:13><:SkS:13>" },
+      ],
+      crew: [
+        { id: "a", name: "Allspice", rank: "Midshipman", discordId: "100000000000000001", role: "Carpenter", isRep: false },
+        { id: "b", name: "Necringle", rank: "Able Seaman", discordId: "100000000000000003", role: "Cannons", isRep: false },
+        { id: "c", name: "Jelly", rank: "Junior Petty Officer", discordId: "100000000000000002", role: "Helm", isRep: false },
+        { id: "d", name: "Rov", rank: "Able Seaman", discordId: "100000000000000004", role: "Flex", isRep: false, emoji: "<:Crown:14>" },
+      ],
+      hostId: "a",
+    };
+    expect(formatDiscordMessage(log, emojis)).toBe(`**<@100000000000000001>'s Official Log (Patrol) for the 42nd Voyage of the USS Genesis.**
+
+At first light we awoke at Dagger Tooth Outpost.
+
+With our coffers suitably filled, we dismissed the crew.
+
+**Requisition:**
+<:Gold:1> : 548,198
+<:Doubloon:2> : 0
+<:AC:3> : 0
+Tea Crates: 3 🫖
+
+**Events:**
+Gilded voyage for Athenas Fortune x1 <:Flag:11> <:Map:12>
+Skeleton Fleet x1 <:SkS:13><:SkS:13><:SkS:13>
+
+**Crew:**
+${G}<:MID:8><@100000000000000001> - Carpenter <:Planks:6>
+${G}<:JPO:9><@100000000000000002> - Helm <:Wheel:4>
+${G}<:AB:10><@100000000000000003> - Cannons <:Cannon:5>
+<:Crown:14><:AB:10><@100000000000000004> - Flex <:Sword:7>
+
+
+${G} ***Ex Nihilo Creatus, Semper Invictus*** ${G}`);
   });
+
+  it("falls back to labels when no loot emoji is set, and uses the tagline", () => {
+    const msg = formatDiscordMessage(sampleLog("patrol"), { ...emojis, loot: { gold: "", doubloons: "", ancientCoins: "", fish: "", tea: "" } });
+    expect(msg).toContain("Gold : 5,250\nDoubloons : 180\nAncient Coins : 25\nFish : 12\nTea Crates: 4\n");
+    expect(msg).toContain("Merchant Vessel Encountered x3 🚢");
+    expect(msg).toMatch(/\*\*\*Fortune favours the bold\*\*\* <:Genesis:\d+>$/);
+  });
+
   it("skirmish", () => {
     const msg = formatDiscordMessage(sampleLog("skirmish"));
-    expect(msg).toContain("(Skirmish)");
+    expect(msg).toContain("Official Log (Skirmish) for the 3rd Voyage");
     expect(msg).toContain("**Team:** Athena");
     expect(msg).toContain("2. Athena vs Reaper (loss) - Caught off guard by their anchor strategy");
+  });
+
+  it("renames legacy Gunner role on load", () => {
+    const out = sanitize({ crew: [{ id: "x", name: "A", rank: "", discordId: "", role: "Gunner", isRep: false }] });
+    expect(out.crew?.[0]?.role).toBe("Cannons");
   });
 });
 

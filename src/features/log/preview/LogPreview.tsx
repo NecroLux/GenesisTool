@@ -1,10 +1,11 @@
+import { stripDiscordEmoji } from "../../../config/emojis";
 import { getShip, shipFullName } from "../../../config/ships";
 import { useAppearance } from "../../../shared/appearance";
 import { bodyTextStyle, DocHeader } from "../../../shared/page/layout";
 import { PageShell } from "../../../shared/page/PageShell";
 import { ScaledPage } from "../../../shared/page/ScaledPage";
 import { usePagination } from "../../../shared/page/usePagination";
-import { eventLines, logTitle } from "../logic";
+import { logTitle } from "../logic";
 import { useLogStore } from "../store";
 import { CrewManifest, DiveList, EventsList, Loot, Signature, SummaryHeader } from "./parts";
 
@@ -17,7 +18,7 @@ export function LogPreview() {
   const ship = getShip(log.shipId);
   const title = logTitle(log);
   const kicker = `Ship's Log · ${shipFullName(ship)}`;
-  const bodyPages = usePagination(log.body, title, titleFont, bodyFont);
+  const bodyPages = usePagination(stripDiscordEmoji(log.body), title, titleFont, bodyFont);
   const modeLabel = log.mode === "patrol" ? "Patrol" : "Skirmish";
 
   const summaries: React.ReactNode[] = [];
@@ -26,7 +27,7 @@ export function LogPreview() {
       <>
         <SummaryHeader label={`Voyage Summary · ${modeLabel}`} />
         <div className="grid shrink-0 grid-cols-2 gap-10">
-          <EventsList lines={eventLines(log)} />
+          <EventsList events={log.events} />
           <CrewManifest log={log} />
         </div>
         <div className="mt-10 shrink-0"><Loot log={log} /></div>

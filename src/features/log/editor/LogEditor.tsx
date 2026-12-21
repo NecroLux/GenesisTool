@@ -1,5 +1,6 @@
 import { SHIPS } from "../../../config/ships";
-import { Field, Panel, Section, Select, TextArea, TextInput } from "../../../shared/ui";
+import { EmojiTextArea } from "../../../shared/EmojiTextArea";
+import { Field, Panel, Section, Select, TextInput } from "../../../shared/ui";
 import { sortedCrew } from "../logic";
 import { useLogStore } from "../store";
 import type { LogMode } from "../types";
@@ -49,7 +50,8 @@ export function LogEditor() {
 
       <Panel className="space-y-6">
         <Section title="Log Entry">
-          <TextArea rows={9} placeholder="Set down the account of this voyage…" value={log.body} onChange={(e) => set("body", e.target.value)} />
+          <EmojiTextArea rows={9} placeholder="Set down the account of this voyage…" value={log.body} onChange={(v) => set("body", v)} />
+          <p className="text-xs text-haze">Discord emojis appear in the Discord message only; the printed log keeps standard emoji.</p>
         </Section>
         <Section title="Sign-off">
           <div className="grid gap-3 sm:grid-cols-2">

@@ -35,7 +35,7 @@ export function SkirmishFields() {
           {dives.map((d, i) => (
             <div key={d.id} className={`space-y-2 rounded-md border-l-2 bg-deck/40 p-2.5 ${d.outcome === "win" ? "border-ember" : "border-coral/70"}`}>
               <div className="flex flex-wrap items-center gap-2">
-                <span className="label-caps w-6 text-right text-xs text-ember">{i + 1}</span>
+                <span className="label-caps w-6 text-right text-[13px] text-ember">{i + 1}</span>
                 <FactionSelect label="Our team" value={d.ourTeam} onChange={(f) => updateDive(d.id, { ourTeam: f })} />
                 <span className="text-sm italic text-haze">vs</span>
                 <FactionSelect label="Enemy team" value={d.enemyTeam} onChange={(f) => updateDive(d.id, { enemyTeam: f })} />

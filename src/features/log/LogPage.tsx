@@ -9,7 +9,7 @@ export function LogPage() {
     <button
       type="button"
       onClick={() => setTab(id)}
-      className={`label-caps flex-1 rounded-md py-2 text-xs transition-colors ${tab === id ? "bg-dusk-deep/60 text-foam shadow-inner" : "text-mist"}`}
+      className={`label-caps flex-1 rounded-md py-2 text-[13px] transition-colors ${tab === id ? "bg-dusk-deep/60 text-foam shadow-inner" : "text-mist"}`}
     >
       {label}
     </button>

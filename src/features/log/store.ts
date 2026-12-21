@@ -1,5 +1,6 @@
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
+import { normalizeRole } from "../../config/roles";
 import { DEFAULT_SHIP_ID } from "../../config/ships";
 import { uid } from "../../lib/format";
 import type { CrewMember, Dive, LogData, LogEvent } from "./types";
@@ -33,7 +34,7 @@ interface LogActions {
 
   addCrew: () => void;
   /** Add a crew row pre-filled from a roster sailor (fills a blank last row instead of appending). */
-  addCrewFromSailor: (s: { id: string; rank: string; name: string; discordId: string; role: string }) => void;
+  addCrewFromSailor: (s: { id: string; rank: string; name: string; discordId: string; role: string; emoji?: string }) => void;
   updateCrew: (id: string, patch: Partial<CrewMember>) => void;
   removeCrew: (id: string) => void;
 
@@ -64,7 +65,7 @@ export const useLogStore = create<LogStore>()(
       addCrew: () => set((s) => ({ crew: [...s.crew, emptyCrewMember()] })),
       addCrewFromSailor: (sailor) =>
         set((s) => {
-          const row: CrewMember = { id: uid(), sailorId: sailor.id, rank: sailor.rank, name: sailor.name, discordId: sailor.discordId, role: sailor.role, isRep: false };
+          const row: CrewMember = { id: uid(), sailorId: sailor.id, rank: sailor.rank, name: sailor.name, discordId: sailor.discordId, role: sailor.role, isRep: false, emoji: sailor.emoji || undefined };
           const last = s.crew.at(-1);
           const lastBlank = last && !last.name.trim() && !last.rank && !last.discordId.trim() && !last.role;
           return { crew: lastBlank ? [...s.crew.slice(0, -1), row] : [...s.crew, row] };
@@ -73,7 +74,7 @@ export const useLogStore = create<LogStore>()(
       removeCrew: (id) =>
         set((s) => ({ crew: s.crew.filter((c) => c.id !== id), hostId: s.hostId === id ? "" : s.hostId })),
 
-      addEvent: () => set((s) => ({ events: [...s.events, { id: uid(), count: 1, text: "" }] })),
+      addEvent: () => set((s) => ({ events: [...s.events, { id: uid(), count: 1, text: "", icons: "" }] })),
       updateEvent: (id, patch) => set((s) => ({ events: s.events.map((e) => (e.id === id ? { ...e, ...patch } : e)) })),
       removeEvent: (id) => set((s) => ({ events: s.events.filter((e) => e.id !== id) })),
 
@@ -120,5 +121,6 @@ export function sanitize(input: unknown): Partial<LogData> {
       : typeof v === typeof d;
     if (ok) out[k] = v;
   }
+  if (Array.isArray(out.crew)) out.crew = (out.crew as CrewMember[]).map((c) => ({ ...c, role: normalizeRole(String(c?.role ?? "")) }));
   return out as Partial<LogData>;
 }
