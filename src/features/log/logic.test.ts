@@ -27,7 +27,8 @@ describe("gold earned", () => {
 
 describe("loot", () => {
   it("shows tea only when entered", () => {
-    expect(lootLines({ ...defaultLog(), tea: "3" }).map((l) => l.key)).toContain("tea");
+    expect(lootLines(defaultLog()).map((l) => l.key)).not.toContain("teaSaved");
+    expect(lootLines({ ...defaultLog(), teaSaved: "3", teaDumped: "2" }).map((l) => l.key)).toEqual(expect.arrayContaining(["teaSaved", "teaDumped"]));
   });
   it("hides zero ancient coins / fish", () => {
     const keys = lootLines({ ...defaultLog(), ancientCoins: "0" }).map((l) => l.key);
@@ -72,7 +73,7 @@ describe("discord message", () => {
       goldEarnedOverride: "548198",
       doubloons: "0",
       ancientCoins: "0",
-      tea: "3",
+      teaSaved: "3",
       events: [
         { id: "1", count: 1, text: "Gilded voyage for Athenas Fortune", icons: "<:Flag:11> <:Map:12>" },
         { id: "2", count: 1, text: "Skeleton Fleet", icons: "<:SkS:13><:SkS:13><:SkS:13>" },
@@ -95,7 +96,7 @@ With our coffers suitably filled, we dismissed the crew.
 <:Gold:1> : 548,198
 <:Doubloon:2> : 0
 <:AC:3> : 0
-Tea Crates: 3 🫖
+Tea Crates Saved: 3 🫖
 
 **Events:**
 Gilded voyage for Athenas Fortune x1 <:Flag:11> <:Map:12>
@@ -113,7 +114,7 @@ ${G} ***Ex Nihilo Creatus, Semper Invictus*** ${G}`);
 
   it("falls back to labels when no loot emoji is set, and uses the tagline", () => {
     const msg = formatDiscordMessage(sampleLog("patrol"), { ...emojis, loot: { gold: "", doubloons: "", ancientCoins: "", fish: "", tea: "" } });
-    expect(msg).toContain("Gold : 5,250\nDoubloons : 180\nAncient Coins : 25\nFish : 12\nTea Crates: 4\n");
+    expect(msg).toContain("Gold : 5,250\nDoubloons : 180\nAncient Coins : 25\nFish : 12\nTea Crates Saved: 4\nTea Crates Dumped: 1\n");
     expect(msg).toContain("Merchant Vessel Encountered x3 🚢");
     expect(msg).toMatch(/\*\*\*Fortune favours the bold\*\*\* <:Genesis:\d+>$/);
   });

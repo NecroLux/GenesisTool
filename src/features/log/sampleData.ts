@@ -27,7 +27,8 @@ export function sampleLog(mode: LogMode): LogData {
       doubloons: "180",
       ancientCoins: "25",
       fish: "12",
-      tea: "4",
+      teaSaved: "4",
+      teaDumped: "1",
     };
   }
   return {

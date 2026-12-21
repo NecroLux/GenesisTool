@@ -45,7 +45,8 @@ export const LOOT_ICONS = {
   doubloons: "img/doubloon.webp",
   ancientCoins: "img/ANCI.webp",
   fish: "img/FISH.webp",
-  tea: null, // drawn inline (TeaIcon)
+  teaSaved: null, // drawn inline (TeaIcon)
+  teaDumped: null,
 } as const;
 
 /** Page geometry shared by the preview, the paginator and the exporter. */

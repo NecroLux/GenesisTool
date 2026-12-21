@@ -49,8 +49,9 @@ export interface LogData {
   doubloons: string;
   ancientCoins: string;
   fish: string;
-  /** Optional: crates of tea saved or dumped */
-  tea: string;
+  /** Optional: tea crates handed in / sunk */
+  teaSaved: string;
+  teaDumped: string;
   // Skirmish
   ourTeam: Faction;
   dives: Dive[];

@@ -41,7 +41,9 @@ export function formatDiscordMessage(log: LogData, e: EmojiSettings = DEFAULT_EM
       amount(e.loot.ancientCoins, "Ancient Coins", log.ancientCoins),
     ];
     if (parseAmount(log.fish) > 0) loot.push(amount(e.loot.fish, "Fish", log.fish));
-    if (parseAmount(log.tea) > 0) loot.push(`Tea Crates: ${formatAmount(log.tea)}${e.loot.tea.trim() ? ` ${e.loot.tea.trim()}` : ""}`);
+    const tea = (label: string, v: string) => `${label}: ${formatAmount(v)}${e.loot.tea.trim() ? ` ${e.loot.tea.trim()}` : ""}`;
+    if (parseAmount(log.teaSaved) > 0) loot.push(tea("Tea Crates Saved", log.teaSaved));
+    if (parseAmount(log.teaDumped) > 0) loot.push(tea("Tea Crates Dumped", log.teaDumped));
     const events = log.events
       .filter((ev) => ev.text.trim())
       .map((ev) => `${ev.text.trim()} x${ev.count}${ev.icons?.trim() ? ` ${ev.icons.trim()}` : ""}`)

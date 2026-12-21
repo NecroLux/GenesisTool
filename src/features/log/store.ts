@@ -22,7 +22,8 @@ export const defaultLog = (): LogData => ({
   doubloons: "",
   ancientCoins: "",
   fish: "",
-  tea: "",
+  teaSaved: "",
+  teaDumped: "",
   ourTeam: "Athena",
   dives: [],
 });
@@ -112,6 +113,9 @@ export function sanitize(input: unknown): Partial<LogData> {
   if (!input || typeof input !== "object") return {};
   const defaults = defaultLog() as unknown as Record<string, unknown>;
   const out: Record<string, unknown> = {};
+  // v0.2 had a single "tea" field: carry it over as tea saved
+  const legacy = input as Record<string, unknown>;
+  if (typeof legacy.tea === "string" && legacy.teaSaved === undefined) out.teaSaved = legacy.tea;
   for (const [k, v] of Object.entries(input as Record<string, unknown>)) {
     if (!(k in defaults)) continue;
     const d = defaults[k];

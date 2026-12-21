@@ -49,7 +49,7 @@ export function eventLines(log: LogData): string[] {
 }
 
 export interface LootLine {
-  key: "gold" | "doubloons" | "ancientCoins" | "fish" | "tea";
+  key: "gold" | "doubloons" | "ancientCoins" | "fish" | "teaSaved" | "teaDumped";
   label: string;
   value: string;
 }
@@ -63,6 +63,7 @@ export function lootLines(log: LogData): LootLine[] {
   if (parseAmount(log.ancientCoins) > 0)
     lines.push({ key: "ancientCoins", label: "Ancient Coins", value: formatAmount(log.ancientCoins) });
   if (parseAmount(log.fish) > 0) lines.push({ key: "fish", label: "Fish", value: formatAmount(log.fish) });
-  if (parseAmount(log.tea) > 0) lines.push({ key: "tea", label: "Tea Crates", value: formatAmount(log.tea) });
+  if (parseAmount(log.teaSaved) > 0) lines.push({ key: "teaSaved", label: "Tea Saved", value: formatAmount(log.teaSaved) });
+  if (parseAmount(log.teaDumped) > 0) lines.push({ key: "teaDumped", label: "Tea Dumped", value: formatAmount(log.teaDumped) });
   return lines;
 }
