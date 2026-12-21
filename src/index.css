@@ -21,11 +21,11 @@
 @import "@fontsource/noto-sans/700-italic.css";
 
 /*
- * Genesis palette — night sea and first light.
+ * Genesis palette, night sea and first light.
  * Midnight blue-violets are the water and the dark; ember orange is the dawn breaking over it.
  */
 @theme {
-  --color-abyss: #0b1024;      /* page background — midnight blue-violet */
+  --color-abyss: #0b1024;      /* page background, midnight blue-violet */
   --color-hull: #121935;       /* panels */
   --color-deck: #1a2246;       /* inputs, raised surfaces */
   --color-rigging: #2c3761;    /* borders */

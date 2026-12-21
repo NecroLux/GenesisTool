@@ -5,7 +5,7 @@ export function findPages(group: string): HTMLElement[] {
   return Array.from(document.querySelectorAll<HTMLElement>(`[data-export-page="${group}"]`));
 }
 
-/** Wait until fonts and every <img> inside the pages are ready — the usual cause of blank/wrong exports. */
+/** Wait until fonts and every <img> inside the pages are ready, the usual cause of blank/wrong exports. */
 async function waitForAssets(pages: HTMLElement[]): Promise<void> {
   await document.fonts?.ready;
   const imgs = pages.flatMap((p) => Array.from(p.querySelectorAll("img")));

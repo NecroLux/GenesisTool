@@ -20,7 +20,7 @@ export function DiscordEmojiSettings() {
     <Section title="Discord emojis">
       <p className="text-xs leading-relaxed text-haze">
         Use <code className="text-mist">:name:</code> for server emojis (Discord converts them when you post), or the full{" "}
-        <code className="text-mist">&lt;:name:id&gt;</code> — get it by sending <code className="text-mist">\:name:</code> in Discord.
+        <code className="text-mist">&lt;:name:id&gt;</code>. Get it by sending <code className="text-mist">\:name:</code> in Discord.
       </p>
       <div className="grid grid-cols-2 gap-x-3 gap-y-2">
         <Field label="Ship (crew line prefix, footer)" className="col-span-2">

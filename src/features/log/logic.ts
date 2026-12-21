@@ -1,4 +1,4 @@
-/** Pure helpers derived from LogData — no React, no DOM, fully unit-tested. */
+/** Pure helpers derived from LogData, no React, no DOM, fully unit-tested. */
 import { getShip, shipFullName } from "../../config/ships";
 import { rankTier } from "../../config/ranks";
 import { formatAmount, ordinal, parseAmount } from "../../lib/format";
@@ -17,6 +17,11 @@ export function sortedCrew(crew: CrewMember[]): CrewMember[] {
     .map((c, i) => ({ c, i }))
     .sort((a, b) => rankTier(b.c.rank) - rankTier(a.c.rank) || a.i - b.i)
     .map(({ c }) => c);
+}
+
+/** Tags shown after a crew member, e.g. [REP] [Grenadier]. Surgeon only counts on skirmishes. */
+export function crewTags(c: CrewMember, mode: LogData["mode"]): string[] {
+  return [c.isRep && "REP", c.isGrenadier && "Grenadier", mode === "skirmish" && c.isSurgeon && "Surgeon"].filter((t): t is string => !!t);
 }
 
 export function host(log: LogData): CrewMember | undefined {

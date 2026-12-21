@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { ordinal } from "../../lib/format";
 import { formatDiscordMessage } from "./discord";
-import { goldEarned, logTitle, lootLines, sortedCrew } from "./logic";
+import { crewTags, goldEarned, logTitle, lootLines, sortedCrew } from "./logic";
 import { sampleLog } from "./sampleData";
 import { defaultLog, sanitize } from "./store";
 import { DEFAULT_EMOJI_SETTINGS, type EmojiSettings } from "../../config/emojis";
@@ -139,5 +139,18 @@ describe("saved-state sanitising", () => {
   it("handles garbage", () => {
     expect(sanitize(null)).toEqual({});
     expect(sanitize("x")).toEqual({});
+  });
+});
+
+describe("crew tags", () => {
+  const c = { id: "x", name: "Necro", rank: "Able", discordId: "1", role: "Helm", isRep: true, isGrenadier: true, isSurgeon: true };
+  it("shows Surgeon only on skirmishes", () => {
+    expect(crewTags(c, "skirmish")).toEqual(["REP", "Grenadier", "Surgeon"]);
+    expect(crewTags(c, "patrol")).toEqual(["REP", "Grenadier"]);
+    expect(crewTags({ ...c, isRep: false, isGrenadier: undefined, isSurgeon: false }, "skirmish")).toEqual([]);
+  });
+  it("adds the tags to the Discord crew line", () => {
+    const log = { ...defaultLog(), mode: "skirmish" as const, crew: [c] };
+    expect(formatDiscordMessage(log)).toContain("<@1> - Helm :Wheel: [REP] [Grenadier] [Surgeon]");
   });
 });

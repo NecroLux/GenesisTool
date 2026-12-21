@@ -1,4 +1,4 @@
-/** Pure roster logic — matching and merging sailors. No React, fully unit-tested. */
+/** Pure roster logic, matching and merging sailors. No React, fully unit-tested. */
 import { normalizeRank, rankTier } from "../../config/ranks";
 import { uid } from "../../lib/format";
 

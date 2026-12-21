@@ -4,7 +4,7 @@ import { asset } from "../lib/asset";
 /**
  * A faithful mock of a Discord message (cozy display mode) so posts can be checked before they are sent.
  * Colours, sizes and spacing follow Discord's own stylesheet; unicode emoji are drawn with Twemoji like Discord does.
- * Discord's own font (gg sans) isn't licensed for redistribution, so Noto Sans — Discord's fallback — stands in for it.
+ * Discord's own font (gg sans) isn't licensed for redistribution, so Noto Sans (Discord's own fallback) stands in for it.
  */
 
 export type DiscordTheme = "dark" | "onyx" | "ash" | "light";
@@ -173,8 +173,8 @@ function inline(text: string, ctx: Ctx): ReactNode[] {
     if (/^<@&\d+>$/.test(part)) return <Mention key={i} p={p}>@role</Mention>;
     if ((m = part.match(/^<@!?(\w+)>$/))) return <Mention key={i} p={p}>@{names[m[1]!] || (/^\d+$/.test(m[1]!) ? "unknown-user" : m[1])}</Mention>;
     if ((m = part.match(/^:([A-Za-z][\w~]*):$/)))
-      // A server emoji typed as :name: — Discord swaps it for the image on send; we can't know the image, so show a placeholder
-      return <span key={i} title="Server emoji — Discord converts this when you post" className="rounded px-[3px] text-[0.8em]" style={{ background: p.code, color: p.muted }}>:{m[1]}:</span>;
+      // A server emoji typed as :name:. Discord swaps it for the image on send; we can't know the image, so show a placeholder
+      return <span key={i} title="Server emoji: Discord converts this when you post" className="rounded px-[3px] text-[0.8em]" style={{ background: p.code, color: p.muted }}>:{m[1]}:</span>;
     if (new RegExp(`^${EMOJI}$`, "u").test(part)) return <EmojiImg key={i} alt={part} jumbo={jumbo} src={twemojiUrl(part)} />;
     return <span key={i}>{part}</span>;
   });

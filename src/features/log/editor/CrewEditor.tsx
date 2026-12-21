@@ -10,6 +10,13 @@ import type { CrewMember } from "../types";
 
 export function CrewEditor() {
   const crew = useLogStore((s) => s.crew);
+  const mode = useLogStore((s) => s.mode);
+  // Surgeon is a skirmish-only post
+  const tags: { key: "isRep" | "isGrenadier" | "isSurgeon"; label: string; title: string }[] = [
+    { key: "isRep", label: "REP", title: "Representative" },
+    { key: "isGrenadier", label: "GREN", title: "Grenadier" },
+  ];
+  if (mode === "skirmish") tags.push({ key: "isSurgeon", label: "SURG", title: "Surgeon" });
   const { addCrew, addCrewFromSailor, updateCrew, removeCrew } = useLogStore.getState();
   const roster = useRoster((s) => s.sailors);
   const saveSailor = useRoster((s) => s.save);
@@ -60,10 +67,14 @@ export function CrewEditor() {
                 <option value="" disabled>Role</option>
                 {ROLES.map((r) => <option key={r.name} value={r.name}>{r.short}</option>)}
               </Select>
-              <label className="flex items-center gap-1.5 text-xs whitespace-nowrap text-mist" title="Representative">
-                <input type="checkbox" className="h-4 w-4 accent-[var(--color-ember)]" checked={c.isRep} onChange={(e) => updateCrew(c.id, { isRep: e.target.checked })} />
-                REP
-              </label>
+              <div className="flex items-center gap-3">
+                {tags.map(({ key, label, title }) => (
+                  <label key={key} className="flex items-center gap-1.5 text-xs whitespace-nowrap text-mist" title={title}>
+                    <input type="checkbox" className="h-4 w-4 accent-[var(--color-ember)]" checked={!!c[key]} onChange={(e) => updateCrew(c.id, { [key]: e.target.checked })} />
+                    {label}
+                  </label>
+                ))}
+              </div>
               <div className="flex justify-end md:contents">
                 {c.name.trim() ? (
                   synced ? (

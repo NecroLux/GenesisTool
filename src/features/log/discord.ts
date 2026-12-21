@@ -1,7 +1,7 @@
 import { DEFAULT_EMOJI_SETTINGS, type EmojiSettings } from "../../config/emojis";
 import { getShip, shipFullName } from "../../config/ships";
 import { formatAmount, ordinal, parseAmount } from "../../lib/format";
-import { goldEarned, host, sortedCrew, tagline } from "./logic";
+import { crewTags, goldEarned, host, sortedCrew, tagline } from "./logic";
 import type { LogData } from "./types";
 
 /**
@@ -24,7 +24,7 @@ export function formatDiscordMessage(log: LogData, e: EmojiSettings = DEFAULT_EM
         const who = c.discordId.trim() ? `<@${c.discordId.trim()}>` : c.name.trim();
         const prefix = `${c.emoji?.trim() || shipEmoji}${e.ranks[c.rank]?.trim() ?? ""}`;
         const role = c.role ? ` - ${[c.role, e.roles[c.role]?.trim()].filter(Boolean).join(" ")}` : "";
-        return `${prefix}${who}${role}${c.isRep ? " [REP]" : ""}`;
+        return `${prefix}${who}${role}${crewTags(c, log.mode).map((t) => ` [${t}]`).join("")}`;
       })
       .join("\n") || "No crew assigned";
 

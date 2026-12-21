@@ -19,7 +19,7 @@ export const useAppearance = create<Appearance & { update: (patch: Partial<Appea
     (set) => ({ ...DEFAULT_APPEARANCE, update: (patch) => set(patch), restoreDefaults: () => set(DEFAULT_APPEARANCE) }),
     {
       name: "genesis-tool:appearance",
-      // v2: Genesis restyle — move everyone onto the new defaults once.
+      // v2: Genesis restyle, move everyone onto the new defaults once.
       version: 2,
       migrate: () => DEFAULT_APPEARANCE,
       partialize: ({ titleFont, bodyFont, parchment, frame }) => ({ titleFont, bodyFont, parchment, frame }),

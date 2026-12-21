@@ -11,6 +11,9 @@ export interface CrewMember {
   discordId: string;
   role: string;
   isRep: boolean;
+  isGrenadier?: boolean;
+  /** Surgeons only sail on skirmishes; ignored on patrol logs */
+  isSurgeon?: boolean;
   /** Emoji shown before this sailor in Discord (defaults to the ship emoji) */
   emoji?: string;
 }

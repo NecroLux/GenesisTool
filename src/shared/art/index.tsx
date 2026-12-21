@@ -1,6 +1,6 @@
 /**
  * Genesis artwork, drawn as inline SVG so it scales cleanly, themes easily and exports reliably.
- * Motif: a compass at sea with the sun rising over the horizon — rebirth, "Ex Nihilo Creatus".
+ * Motif: a compass at sea with the sun rising over the horizon, rebirth, "Ex Nihilo Creatus".
  */
 import { PAGE } from "../../config/appearance";
 
@@ -103,7 +103,7 @@ export function GenesisFrame() {
   );
 }
 
-/** Horizontal divider: rule — star — rule. */
+/** Horizontal divider: rule, star, rule. */
 export function Ornament({ width = 320, color = PAGE.accentInk }: { width?: number; color?: string }) {
   const c = width / 2;
   return (

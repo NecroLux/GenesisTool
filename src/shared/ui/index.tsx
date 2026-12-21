@@ -4,7 +4,7 @@ import { X } from "lucide-react";
 const control =
   "w-full h-10 px-2.5 bg-deck rounded-md border border-rigging text-foam placeholder-haze transition-colors hover:border-rigging-hi focus:outline-none focus:border-ember focus:ring-1 focus:ring-ember/40";
 
-/** A raised surface — the "deck" every editor section sits on. */
+/** A raised surface, the "deck" every editor section sits on. */
 export function Panel({ children, className = "" }: { children: ReactNode; className?: string }) {
   return (
     <div className={`rounded-lg border border-rigging/70 bg-hull/85 p-4 shadow-lg shadow-black/30 backdrop-blur-sm sm:p-6 ${className}`}>

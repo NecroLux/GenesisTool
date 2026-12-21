@@ -200,7 +200,7 @@ export function AwardsPage() {
               </Field>
             </div>
             <p className="text-xs text-haze">
-              Tip: to get a custom emoji's code, send <code className="text-mist">\:emoji:</code> in Discord — it shows as <code className="text-mist">&lt;:name:id&gt;</code>.
+              Tip: to get a custom emoji's code, send <code className="text-mist">\:emoji:</code> in Discord and it shows as <code className="text-mist">&lt;:name:id&gt;</code>.
             </p>
           </Section>
         </Panel>

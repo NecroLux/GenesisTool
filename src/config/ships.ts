@@ -1,5 +1,5 @@
 /**
- * Ship definitions. Adding or re-skinning a ship is a data change here — no component edits needed.
+ * Ship definitions. Adding or re-skinning a ship is a data change here, no component edits needed.
  */
 export interface ShipConfig {
   id: string;

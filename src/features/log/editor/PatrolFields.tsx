@@ -32,7 +32,7 @@ export function PatrolFields() {
   return (
     <>
       <Section title="Notable Events" action={<Button variant="add" onClick={addEvent}>+ Event</Button>}>
-        {log.events.length === 0 && <p className="text-sm text-haze">Nothing logged yet — add sightings, battles and finds.</p>}
+        {log.events.length === 0 && <p className="text-sm text-haze">Nothing logged yet. Add sightings, battles and finds.</p>}
         <div className="space-y-2">
           {log.events.map((ev, i) => (
             <div key={ev.id} className={`rounded-md p-1 transition-colors ${target?.id === ev.id && log.events.length > 1 ? "bg-dusk-deep/20" : ""}`} onFocusCapture={() => setActiveEvent(ev.id)}>

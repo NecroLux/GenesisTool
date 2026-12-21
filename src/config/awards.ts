@@ -25,19 +25,19 @@ export const KIND_PLURAL: Record<AwardKind, string> = {
 const NO_INFRACTION = "conducting themselves with no record of infraction nor abandonment of duty";
 
 const attend = (id: string, name: string, kind: AwardKind, n: number, responsible: string, prerequisite?: string, extra?: string): AwardDef => ({
-  id, name, kind, group: "Voyages — Attending", responsible, prerequisite,
+  id, name, kind, group: "Voyages · Attending", responsible, prerequisite,
   requirements: [`Attend ${n} voyages${n <= 25 ? " with no disciplinary issues" : ""}`, ...(extra ? [extra] : [])],
   citation: `Awarded for having dutifully attended ${n} official voyages under this Commission, ${NO_INFRACTION}${extra ? ", whilst keeping high activity within their squad's chats" : ""}.`,
 });
 
 const host = (id: string, name: string, kind: AwardKind, n: number, responsible: string, prerequisite?: string, extra?: string): AwardDef => ({
-  id, name, kind, group: "Voyages — Hosting", responsible, prerequisite,
+  id, name, kind, group: "Voyages · Hosting", responsible, prerequisite,
   requirements: [`${n} hosted voyages`, ...(extra ? [extra] : [])],
   citation: `Awarded for having hosted ${n} official voyages under this Commission, leading their crews with a steady hand and sound judgement${extra ? ", whilst keeping high activity within their squad's chats" : ""}.`,
 });
 
 const publicHost = (id: string, name: string, kind: AwardKind, n: number, responsible: string, prerequisite?: string): AwardDef => ({
-  id, name, kind, group: "Voyages — Public Hosting", responsible, prerequisite,
+  id, name, kind, group: "Voyages · Public Hosting", responsible, prerequisite,
   requirements: [`${n} voyages hosted through Voyage Planning`],
   citation: `Awarded for having hosted ${n} voyages through Voyage Planning, opening our decks to sailors from across the Navy.`,
 });
@@ -68,14 +68,14 @@ const stripe = (months: number): AwardDef => ({
 });
 
 export const AWARDS: AwardDef[] = [
-  // Voyages — attending
+  // Voyages, attending
   attend("citation-of-voyages", "Citation of Voyages", "Citation", 5, "E-6 and above"),
   attend("legion-of-voyages", "Legion of Voyages", "Medal", 25, "E-7 and above", "citation-of-voyages", "High activity in squad chats"),
   attend("honorable-voyager", "Honorable Voyager Medal", "Medal", 50, "O-1 and above", "legion-of-voyages"),
   attend("meritorious-voyager", "Meritorious Voyager Medal", "Medal", 100, "O-4 and above", "honorable-voyager"),
   attend("admirable-voyager", "Admirable Voyager Medal", "Medal", 200, "O-7 and above", "meritorious-voyager"),
 
-  // Voyages — hosting
+  // Voyages, hosting
   host("sea-service-ribbon", "Sea Service Ribbon", "Ribbon", 25, "E-7 and above", undefined, "High activity in squad chats"),
   host("maritime-service", "Maritime Service Medal", "Medal", 50, "O-1 and above", "sea-service-ribbon"),
   host("legendary-service", "Legendary Service Medal", "Medal", 100, "O-4 and above", "maritime-service"),

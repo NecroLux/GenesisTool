@@ -9,7 +9,7 @@ export function EmojiGlyph({ code, size = 20 }: { code: string; size?: number })
   const custom = parseCustomEmoji(code);
   if (custom) return <img src={customEmojiUrl(custom)} alt={`:${custom.name}:`} width={size} height={size} className="object-contain" crossOrigin="anonymous" />;
   if (isShortcode(code))
-    return <span className="rounded bg-dusk-deep/50 px-1 font-mono text-[10px] leading-4 text-mist" title={`${code} — converted by Discord when posted`}>{code}</span>;
+    return <span className="rounded bg-dusk-deep/50 px-1 font-mono text-[10px] leading-4 text-mist" title={`${code}: converted by Discord when posted`}>{code}</span>;
   return <span style={{ fontSize: size * 0.9, lineHeight: 1 }}>{code}</span>;
 }
 
@@ -63,7 +63,7 @@ export function EmojiBar({ onInsert, extra = [] }: { onInsert: (code: string) =>
           <input
             autoFocus
             className={`h-8 w-56 rounded-md border bg-deck px-2 text-xs text-foam outline-none placeholder-haze ${draft && !valid ? "border-coral" : "border-rigging focus:border-ember"}`}
-            placeholder="<:name:123…> or :name: — Enter"
+            placeholder="<:name:123…> or :name:, then Enter"
             value={draft}
             onChange={(e) => setDraft(e.target.value)}
             onBlur={() => !draft && setAdding(false)}

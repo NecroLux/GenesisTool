@@ -4,7 +4,7 @@ import { asset } from "../../../lib/asset";
 import { fontStack, useAppearance } from "../../../shared/appearance";
 import { Ornament, TeaIcon } from "../../../shared/art";
 import { kickerStyle } from "../../../shared/page/layout";
-import { host, lootLines, sortedCrew, tagline } from "../logic";
+import { crewTags, host, lootLines, sortedCrew, tagline } from "../logic";
 import type { Dive, LogData, LogEvent } from "../types";
 import { customEmojiUrl, splitEmoji, stripDiscordEmoji } from "../../../config/emojis";
 
@@ -66,7 +66,7 @@ export function CrewManifest({ log }: { log: LogData }) {
           <li key={c.id} style={f.body(22)} className="leading-snug">
             {c.rank && <span style={{ fontFamily: "'Cinzel', serif", fontSize: 13, letterSpacing: "0.08em", fontWeight: 700, color: PAGE.accentInk }}>{c.rank.toUpperCase()} </span>}
             <span className="font-bold">{c.name}</span>
-            {c.isRep && <span style={{ fontFamily: "'Cinzel', serif", fontSize: 12, fontWeight: 700 }}> [REP]</span>}
+            {crewTags(c, log.mode).map((t) => <span key={t} style={{ fontFamily: "'Cinzel', serif", fontSize: 12, fontWeight: 700 }}> [{t.toUpperCase()}]</span>)}
             {c.role && <span className="italic opacity-80"> · {c.role}</span>}
           </li>
         ))}
@@ -82,7 +82,7 @@ export function EventsList({ events }: { events: LogEvent[] }) {
     <div>
       <SectionLabel>Notable Events</SectionLabel>
       <ul className="space-y-1.5" style={f.body(22)}>
-        {list.length === 0 && <li>Calm seas — nothing of note.</li>}
+        {list.length === 0 && <li>Calm seas, nothing of note.</li>}
         {list.map((e) => (
           <li key={e.id} className="leading-snug">
             {e.count}× {stripDiscordEmoji(e.text).trim()} {e.icons && <RichEmoji text={e.icons} size={22} />}

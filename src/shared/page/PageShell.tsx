@@ -46,7 +46,7 @@ export function PageShell({ ship, pageNumber, totalPages = 1, exportGroup, child
           className="absolute inset-x-0 text-center"
           style={{ bottom: 50, fontFamily: "'Cinzel', serif", fontWeight: 700, fontSize: 15, letterSpacing: "0.3em", color: PAGE.accentInk }}
         >
-          — {pageNumber} of {totalPages} —
+          · {pageNumber} of {totalPages} ·
         </div>
       )}
     </div>
