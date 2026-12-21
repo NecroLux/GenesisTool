@@ -1,0 +1,15 @@
+@import "tailwindcss";
+
+/* Self-hosted handwriting fonts (no Google Fonts dependency at export time) */
+@import "@fontsource/charm/400.css";
+@import "@fontsource/charm/700.css";
+@import "@fontsource/quintessential/400.css";
+@import "@fontsource/felipa/400.css";
+@import "@fontsource/parisienne/400.css";
+@import "@fontsource/jim-nightshade/400.css";
+@import "@fontsource/niconne/400.css";
+
+body {
+  margin: 0;
+  background: #1a1a1a;
+}
