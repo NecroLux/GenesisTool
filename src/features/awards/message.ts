@@ -41,13 +41,10 @@ export function formatAwardMessage(draft: Pick<AwardDraft, "signer" | "recipient
     ? awards.map((a) => `**${getAward(a.awardId)!.name}**: ${a.citation.trim()}`).join("\n\n")
     : "**Award**: Citation…";
 
-  const signerId = cleanId(signer.discordId);
   const signed = [
     "Signed, ",
-    [signerId ? `<@${signerId}>` : "<@signer>", emoji].filter(Boolean).join(" ") + " ",
-    [signer.title.trim() ? `*${signer.title.trim()}*` : "", cleanId(signer.roleId) ? `<@&${cleanId(signer.roleId)}>` : ""]
-      .filter(Boolean)
-      .join(" | "),
+    [signer.name.trim(), emoji].filter(Boolean).join(" "),
+    signer.title.trim() ? `*${signer.title.trim()}*` : "",
   ].filter((l) => l.trim()).join("\n");
 
   return [

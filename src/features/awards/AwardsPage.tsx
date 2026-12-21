@@ -2,7 +2,7 @@ import { useMemo, useState } from "react";
 import { BookmarkCheck, BookmarkPlus, Copy } from "lucide-react";
 import { AWARD_GROUPS, AWARDS, getAward } from "../../config/awards";
 import { DiscordPreview } from "../../shared/DiscordPreview";
-import { EmojiTextArea } from "../../shared/EmojiTextArea";
+import { EmojiGlyph, EmojiTextArea } from "../../shared/EmojiTextArea";
 import { copyText } from "../../shared/export";
 import { Button, Field, IconButton, Modal, Panel, RemoveButton, Section, Select, TextArea, TextInput } from "../../shared/ui";
 import { isSynced } from "../roster/roster";
@@ -69,13 +69,11 @@ export function AwardsPage() {
   const roster = useRoster((s) => s.sailors);
   const saveSailor = useRoster((s) => s.save);
   const message = useMemo(() => formatAwardMessage(draft), [draft]);
-  const signerSailor = roster.find((s) => s.discordId && s.discordId === cleanId(signer.discordId));
   const names = useMemo(
     () => ({
-      ...(signerSailor ? { [signerSailor.discordId]: signerSailor.name } : {}),
       ...Object.fromEntries(recipients.filter((r) => r.name.trim()).map((r) => [cleanId(r.discordId), r.name.trim()])),
     }),
-    [recipients, signerSailor],
+    [recipients],
   );
   const [copied, setCopied] = useState(false);
   const [confirmClear, setConfirmClear] = useState(false);
@@ -169,21 +167,23 @@ export function AwardsPage() {
 
         <Panel>
           <Section title="Signed by · remembered">
-            <div className="grid gap-3 sm:grid-cols-2">
-              <Field label="Heading">
-                <TextInput value={signer.heading} onChange={(e) => setSigner({ heading: e.target.value })} />
-              </Field>
-              <Field label="Personal emoji (optional)">
-                <TextInput placeholder="<:name:123…> or 🌶️" value={signer.emoji} onChange={(e) => setSigner({ emoji: e.target.value })} />
-              </Field>
-              <Field label="Your Discord ID">
-                <IdInput placeholder="Discord ID" value={signer.discordId} onChange={(v) => setSigner({ discordId: v })} />
+            <div className="grid gap-3 sm:grid-cols-[1fr_1fr_10rem]">
+              <Field label="Name">
+                <TextInput placeholder="e.g. Midshipman Allspice" value={signer.name} onChange={(e) => setSigner({ name: e.target.value })} />
               </Field>
               <Field label="Title">
                 <TextInput placeholder="e.g. First Officer" value={signer.title} onChange={(e) => setSigner({ title: e.target.value })} />
               </Field>
-              <Field label="Role ID (optional)" className="sm:col-span-2">
-                <IdInput placeholder="Discord role ID, shown as @role after your title" value={signer.roleId} onChange={(v) => setSigner({ roleId: v })} />
+              <Field label="Icon (optional)">
+                <div className="relative">
+                  <TextInput className="pr-10 font-mono text-xs" placeholder="<:name:id> or 🌶️" value={signer.emoji} onChange={(e) => setSigner({ emoji: e.target.value })} />
+                  {signer.emoji.trim() && (
+                    <span className="pointer-events-none absolute top-1/2 right-2.5 -translate-y-1/2"><EmojiGlyph code={signer.emoji.trim()} size={20} /></span>
+                  )}
+                </div>
+              </Field>
+              <Field label="Heading" className="sm:col-span-3">
+                <TextInput value={signer.heading} onChange={(e) => setSigner({ heading: e.target.value })} />
               </Field>
             </div>
             <p className="text-xs text-haze">
@@ -202,7 +202,7 @@ export function AwardsPage() {
 
       <div className="space-y-3">
         <div className="label-caps px-1 text-[13px] text-mist">Preview</div>
-        <DiscordPreview text={message} names={names} author={{ name: signerSailor ? [signerSailor.rank, signerSailor.name].filter(Boolean).join(" ") : "" }} />
+        <DiscordPreview text={message} names={names} author={{ name: signer.name.trim() }} />
         <details className="rounded-lg border border-rigging/70 bg-hull/80 p-3 text-sm">
           <summary className="cursor-pointer select-none text-mist hover:text-foam">Raw message</summary>
           <TextArea readOnly rows={14} value={message} className="mt-2 font-mono text-xs" />

@@ -6,7 +6,7 @@ import type { AwardDraft } from "./store";
 const spice = "<:spice:1470481987356594288>";
 
 const example: Omit<AwardDraft, "note"> = {
-  signer: { heading: "Scoville Citationssss!", emoji: spice, discordId: "506086639077031949", title: "First Officer", roleId: "977935623774162954" },
+  signer: { heading: "Scoville Citationssss!", emoji: spice, name: "Chilli", title: "First Officer" },
   recipients: [{ id: "r", name: "", discordId: "<@1275270213058822205>" }],
   awards: [{ id: "a", awardId: "honorable-voyager", citation: getAward("honorable-voyager")!.citation }],
 };
@@ -21,8 +21,8 @@ In recognition of honourable duty and exemplary conduct, it is my distinct honou
 **Honorable Voyager Medal**: Awarded for having dutifully attended 50 official voyages under this Commission, conducting themselves with no record of infraction nor abandonment of duty.
 
 Signed, 
-<@506086639077031949> ${spice} 
-*First Officer* | <@&977935623774162954>
+Chilli ${spice}
+*First Officer*
 
 <:Genesis:1487992816368877618> ***Ex Nihilo Creatus, Semper Invictus*** <:Genesis:1487992816368877618>`,
     );
@@ -42,9 +42,9 @@ Signed,
   });
 
   it("works without the optional emoji/title/role", () => {
-    const msg = formatAwardMessage({ ...example, signer: { heading: "Hi", emoji: "", discordId: "506086639077031949", title: "", roleId: "" } });
+    const msg = formatAwardMessage({ ...example, signer: { heading: "Hi", emoji: "", name: "Chilli", title: "" } });
     expect(msg.startsWith("## **Hi** \n")).toBe(true);
-    expect(msg).toContain("Signed, \n<@506086639077031949> \n\n<:Genesis:");
+    expect(msg).toContain("Signed, \nChilli\n\n<:Genesis:");
   });
 });
 

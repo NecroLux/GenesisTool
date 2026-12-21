@@ -10,10 +10,9 @@ export interface Signer {
   heading: string;
   /** Signer's personal emoji, full <:name:id> form or a unicode emoji; optional */
   emoji: string;
-  discordId: string;
+  /** Signer name as written under "Signed," */
+  name: string;
   title: string;
-  /** Optional Discord role id, rendered as <@&id> after the title */
-  roleId: string;
 }
 
 export interface AwardDraft {
@@ -24,7 +23,7 @@ export interface AwardDraft {
   note: string;
 }
 
-const defaultSigner = (): Signer => ({ heading: "Genesis Commendations", emoji: "", discordId: "", title: "", roleId: "" });
+const defaultSigner = (): Signer => ({ heading: "Genesis Commendations", emoji: "", name: "", title: "" });
 const emptyRecipient = (): Recipient => ({ id: uid(), name: "", discordId: "" });
 
 interface Actions {
@@ -64,7 +63,13 @@ export const useAwardStore = create<AwardDraft & Actions>()(
         const p = (persisted ?? {}) as Partial<AwardDraft>;
         return {
           ...current,
-          signer: { ...current.signer, ...(p.signer && typeof p.signer === "object" ? p.signer : {}) },
+          // Keep only current signer fields (older saves also had discordId/roleId)
+          signer: Object.fromEntries(
+            Object.entries(current.signer).map(([k, d]) => {
+              const v = (p.signer as Record<string, unknown> | undefined)?.[k];
+              return [k, typeof v === "string" ? v : d];
+            }),
+          ) as unknown as Signer,
           recipients: Array.isArray(p.recipients) && p.recipients.length ? p.recipients : current.recipients,
           awards: Array.isArray(p.awards) ? p.awards : current.awards,
           note: typeof p.note === "string" ? p.note : "",
